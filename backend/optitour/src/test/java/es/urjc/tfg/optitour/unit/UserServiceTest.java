@@ -13,6 +13,7 @@ import static org.mockito.Mockito.when;
 import java.nio.charset.StandardCharsets;
 import java.sql.Blob;
 import java.sql.SQLException;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -54,6 +55,9 @@ public class UserServiceTest {
                 "USER");
         testAdmin = new User("admin@optitour.com", encoder.encode("admin1234"), "admin", "111 111 111", false,
                 "USER", "ADMIN");
+
+        testUser.setCreatedAt(LocalDateTime.now());
+        testAdmin.setCreatedAt(LocalDateTime.now());
     }
 
     @Test
@@ -424,5 +428,38 @@ public class UserServiceTest {
         assertEquals(2, result.getTotalElements());
         assertEquals("example@example.com", result.getContent().get(0).getEmail());
         verify(repositoryMock).findAll(pageRequest);
+    }
+
+    @Test
+    @DisplayName("getUserDates should return the correct date list")
+    public void getUserDatesTest() {
+        List<LocalDateTime> dates = List.of(testUser.getCreatedAt(), testAdmin.getCreatedAt());
+        when(repositoryMock.findAllDates()).thenReturn(dates);
+
+        List<LocalDateTime> result = testService.getUsersDates();
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+
+        for (int i = 0; i < 2; i++)
+            assertEquals(dates.get(i), result.get(i));
+    }
+
+    @Test
+    @DisplayName("getAllBannedValues should return the correct boolean list in the correct order")
+    public void getAllBannedValuesTest() {
+        testUser.setIsBanned(true); // We change one isBanned value in order to have different values in list
+        List<Boolean> bannedValues = List.of(testUser.getIsBanned(), testAdmin.getIsBanned());
+        when(repositoryMock.findAllBanned()).thenReturn(bannedValues);
+
+        List<Boolean> result = testService.getAllBannedValues();
+
+        assertNotNull(result);
+        assertEquals(2, result.size());
+
+        for (int i = 0; i < 2; i++)
+            assertEquals(bannedValues.get(i), result.get(i));
+
+        testUser.setBanned(false);
     }
 }

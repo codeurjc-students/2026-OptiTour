@@ -13,6 +13,9 @@ import java.util.Optional;
 
 import java.sql.Blob;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 import javax.sql.rowset.serial.SerialBlob;
 import javax.sql.rowset.serial.SerialException;
@@ -79,6 +82,12 @@ public class PointOfInterestIntegrationTest extends BaseIntegrationTest {
 
             poi.setImages(images);
             poi.setTours(tours);
+
+            LocalDate date = LocalDate.of(2026, 12, 25);
+            LocalTime time = LocalTime.of(20, 0);
+            LocalDateTime sample = LocalDateTime.of(date, time);
+
+            poi.setCreatedAt(sample);
             savedPois.add(repository.save(poi));
         }
 
@@ -218,5 +227,19 @@ public class PointOfInterestIntegrationTest extends BaseIntegrationTest {
 
         for (Image image : resultImages)
             assertNotEquals(imageIdToDelete, image.getId());
+    }
+
+    @Test
+    @DisplayName("getPoisDates should return correct dates list from database")
+    public void getPoisDatesIntegrationTest() {
+        List<LocalDateTime> result = service.getPoisDates();
+
+        assertNotNull(result);
+        assertEquals(3, result.size());
+
+        for (LocalDateTime date : result)
+            assertEquals(
+                    LocalDate.of(date.getYear(), date.getMonth(), date.getDayOfMonth()),
+                    LocalDate.of(2026, 12, 25));
     }
 }

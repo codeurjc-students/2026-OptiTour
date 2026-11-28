@@ -11,6 +11,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +31,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import es.urjc.tfg.optitour.BaseIntegrationTest;
+import es.urjc.tfg.optitour.DTO.CreatedDatesDTO;
 import es.urjc.tfg.optitour.DTO.ImageDTO;
 import es.urjc.tfg.optitour.DTO.PointOfInterestCreateDTO;
 import es.urjc.tfg.optitour.DTO.PointOfInterestDTO;
@@ -121,6 +125,11 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
                         image.setPoi(poi);
                         poi.getImages().add(image);
 
+                        LocalDate date = LocalDate.of(2026, 12, 25);
+                        LocalTime time = LocalTime.of(20, 0);
+                        LocalDateTime sample = LocalDateTime.of(date, time);
+
+                        poi.setCreatedAt(sample);
                         pois.add(poi);
                 }
 
@@ -413,6 +422,42 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
                 assertFalse(imageStillInPoi);
 
                 assertTrue(imageRepository.findById(imageId).isEmpty());
+        }
+
+        @Test
+        @DisplayName("getPoiChartData endpoint should return a CreatedDatesDTO object with the correct date list")
+        public void getPoiChartDataE2ETest() {
+                String adminToken = getAdminAuthToken();
+
+                CreatedDatesDTO result = given()
+                                .cookie("AuthToken", adminToken)
+                                .when()
+                                .get("/api/v1/point-of-interest/date")
+                                .then()
+                                .statusCode(200)
+                                .extract().as(CreatedDatesDTO.class);
+
+                List<LocalDateTime> resultList = result.createdDates();
+                assertNotNull(resultList);
+                assertEquals(10, resultList.size());
+
+                for (LocalDateTime date : resultList)
+                        assertEquals(LocalDate.of(date.getYear(), date.getMonth(), date.getDayOfMonth()),
+                                        LocalDate.of(2026, 12, 25));
+
+        }
+
+        @Test
+        @DisplayName("getPoiChartData endpoint should return 403 if user is not admin")
+        public void getPoiChartDataNoAuthE2ETest() {
+                String userToken = getUserAuthToken();
+
+                given()
+                                .cookie("AuthToken", userToken)
+                                .when()
+                                .get("/api/v1/point-of-interest/date")
+                                .then()
+                                .statusCode(403);
         }
 
         // ---------------- FIELD VALIDATION TESTS --------------------------------

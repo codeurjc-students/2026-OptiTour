@@ -118,6 +118,10 @@ public class User {
         return isBanned;
     }
 
+    public void setIsBanned(boolean isBanned) {
+        this.isBanned = isBanned;
+    }
+
     public void setId(Long id) {
         this.id = id;
     }
