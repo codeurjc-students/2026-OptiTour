@@ -77,6 +77,7 @@ public class PointOfInterestServiceTest {
                 images.add(image);
             }
 
+            poi.setCreatedAt(LocalDateTime.now());
             poi.setImages(images);
             poi.setTours(tours);
             pois.add(poi);
@@ -274,5 +275,23 @@ public class PointOfInterestServiceTest {
 
         assertEquals("404 NOT_FOUND \"No existe ninguna imagen con el id 100 en el punto de interés 1\"",
                 e.getMessage());
+    }
+
+    @Test()
+    @DisplayName("getPoisDates should return all saved poi dates")
+    public void getPoisDatesTest() {
+        List<LocalDateTime> dates = new ArrayList<>();
+
+        for (int i = 0; i < 3; i++)
+            dates.add(pois.get(i).getCreatedAt());
+
+        when(repositoryMock.findAllDates()).thenReturn(dates);
+        List<LocalDateTime> result = service.getPoisDates();
+
+        assertNotNull(result);
+        assertEquals(3, result.size());
+
+        for (int j = 0; j < 3; j++)
+            assertEquals(dates.get(j), result.get(j));
     }
 }

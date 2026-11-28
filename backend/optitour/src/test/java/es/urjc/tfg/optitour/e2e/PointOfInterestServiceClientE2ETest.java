@@ -97,7 +97,8 @@ public class PointOfInterestServiceClientE2ETest {
                     .filter(poi -> poi.getName() != null
                             && (poi.getName().startsWith("New POI ")
                                     || poi.getName().startsWith("Test POI ")
-                                    || (poi.getId() != 1L && ("Punto de interés editado".equals(poi.getName()) || "Museo del Prado".equals(poi.getName())))))
+                                    || (poi.getId() != 1L && ("Punto de interés editado".equals(poi.getName())
+                                            || "Museo del Prado".equals(poi.getName())))))
                     .toList();
 
             for (PointOfInterest poi : testPois) {
@@ -249,16 +250,19 @@ public class PointOfInterestServiceClientE2ETest {
         assertNotNull(items);
         assertEquals(10, items.size());
 
-        WebElement loadMoreButton = driver.findElement(By.className("ot-tour-card__btn"));
-        loadMoreButton.click();
+        List<WebElement> pageButtons = driver.findElements(By.className("ot-pagination-bar__btn"));
+        WebElement pageButton = pageButtons.get(1);
+        pageButton.click();
 
         wait.until(invisibilityOfElementLocated((By.className("ot-spinner"))));
 
         wait.until(visibilityOfElementLocated(By.className("ot-list-item__title")));
         List<WebElement> moreItems = driver.findElements(By.className("ot-list-item__title"));
+        WebElement firstTitle = driver.findElement(By.className("ot-list-item__title"));
 
         assertNotNull(moreItems);
-        assertEquals(15, moreItems.size());
+        assertEquals(10, moreItems.size());
+        assertEquals("Catedral y Giralda", firstTitle.getText());
     }
 
     @Test

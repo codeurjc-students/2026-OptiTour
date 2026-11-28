@@ -41,12 +41,6 @@
     line-height: 1.2;
 }
 
-.ot-poi-load-more-spinner .ot-spinner-wrap,
-.ot-user-load-more-spinner .ot-spinner-wrap {
-    min-height: 0;
-    padding: 0;
-}
-
 @keyframes ot-poi-scale-fade-in {
     0% {
         opacity: 0;
@@ -75,5 +69,25 @@
 .ot-user-list-item {
     margin-bottom: 0.75rem;
     animation: ot-poi-scale-fade-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ot-user-list-container {
+    min-height: 808px;
+    display: flex;
+    flex-direction: column;
+}
+
+.ot-user-list-container .ot-spinner-wrap {
+    min-height: 0;
+    height: 60vh;
+    flex-grow: 0;
+    position: sticky;
+    top: 2rem;
+}
+
+@media (max-width: 575.98px) {
+    .ot-user-list-container {
+        min-height: 60vh;
+    }
 }
 

@@ -4,15 +4,15 @@ import StatCard from '../../../components/stat-card/stat-card';
 import UserListItem from '../../../components/user-list-item/user-list-item';
 import { useEffect, useState } from 'react';
 import type { UserDTO } from '../../../dto/user-dto';
-import { changeIsUserBanned, getPagedUsers } from '../../../service/user-service';
-import Spinner from '../../../components/spinner/spinner';
+import { changeIsUserBanned, getAllBanedValues, getAllCreationDates, getPagedUsers } from '../../../service/user-service';
 import ErrorCard from '../../../components/error-card/error-card';
+import Spinner from '../../../components/spinner/spinner';
 import { API_BASE_URL } from '../../../service/api-config';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip, Legend, LineChart, CartesianGrid, XAxis, YAxis, Line } from 'recharts';
-import '../../../components/tour-card/tour-card.css';
 import './user-management.css';
 import { getEvolutionData } from '../getEvolutionData';
 import FeedbackModal from '../../../components/feedback-modal/feedback-modal';
+import PaginationBar from '../../../components/pagination-bar/pagination-bar';
 
 const base_url = API_BASE_URL;
 
@@ -26,58 +26,67 @@ export default function UserManagement() {
     const navigate = useNavigate();
     const location = useLocation();
     const [users, setUsers] = useState<UserDTO[]>([]);
-    const [isLoading, setIsLoading] = useState<boolean>(true);
-    const [error, setError] = useState<string | null>(null);
     const [totalUsers, setTotalUsers] = useState<number>(0);
-    const [isLoadingMore, setIsLoadingMore] = useState<boolean>(false);
-    const [isLastPage, setIsLastPage] = useState<boolean>(false);
+    const [totalPages, setTotalPages] = useState<number>(1);
     const [currentPage, setCurrentPage] = useState<number>(0);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
     const [showModal, setShowModal] = useState<boolean>(location.state?.showModal);
+    const [userDates, setUserDates] = useState<string[]>([]);
+    const [chartError, setChartError] = useState<string | null>(null);
+    const [banningUserId, setBanningUserId] = useState<number | null>(null);
+    const [banError, setBanError] = useState<string | null>(null);
+    const [banList, setBanList] = useState<boolean[]>([]);
+    const [pieChartError, setPieChartError] = useState<string | null>(null);
 
-    function handleModalClose() {
-        setShowModal(false);
-        window.history.replaceState({}, '');
-    }
-
-    async function handleGetPagedUsers(page: number, size: number, isUseEffect: boolean) {
+    async function handleLoadUsers(page: number, size: number) {
+        setIsLoading(true);
         try {
             const response = await getPagedUsers(page, size);
-            setUsers([...(users || []), ...response.content]);
+            setUsers(response.content);
+            setTotalUsers(response.page.totalElements);
+            setTotalPages(response.page.totalPages);
+            setCurrentPage(page);
+        } catch (err) {
+            err instanceof Error
+                ? setError(err.message)
+                : setError("Se ha producido un error al cargar los usuarios");
+        } finally {
+            setIsLoading(false);
+        }
+    }
 
-            if (isUseEffect) {
-                setTotalUsers(response.page.totalElements);
-                const newPage = currentPage + 2;
-                setCurrentPage(newPage)
-            }
-            else {
-                const newPage = currentPage + 1;
-                setCurrentPage(newPage);
-            }
-
-            setIsLastPage(response.page.number + 1 >= response.page.totalPages);
+    async function handleLoadLineChartData() {
+        setIsLoading(true);
+        try {
+            const response = await getAllCreationDates();
+            setUserDates(response.createdDates);
         }
         catch (err) {
             err instanceof Error
-                ? setError(err.message)
-                : setError("Se ha producido un error al cargar los datos de los usuarios.");
+                ? setChartError(err.message)
+                : setChartError("Se ha producido un error al cargar los datos del gráfico lineal.");
         }
         finally {
             setIsLoading(false);
         }
     }
 
-    async function handleLoadMore() {
-        setIsLoadingMore(true);
-        await handleGetPagedUsers(currentPage, 5, false);
-        setIsLoadingMore(false);
+    async function handleLoadPieChartData() {
+        setIsLoading(true);
+        try {
+            const response = await getAllBanedValues();
+            setBanList(response.bannedList);
+        }
+        catch (err) {
+            err instanceof Error
+                ? setPieChartError(err.message)
+                : setPieChartError("Se ha producido un error al cargar los datos del gráfico de tarta");
+        }
+        finally {
+            setIsLoading(false);
+        }
     }
-
-    useEffect(() => {
-        handleGetPagedUsers(currentPage, 10, true);
-    }, []);
-
-    const [banningUserId, setBanningUserId] = useState<number | null>(null);
-    const [banError, setBanError] = useState<string | null>(null);
 
     async function handleBanButton(id: number, banned: boolean) {
         setBanningUserId(id);
@@ -85,6 +94,11 @@ export default function UserManagement() {
         try {
             const response = await changeIsUserBanned(id);
             setUsers(prev => prev.map(u => u.id === id ? response : u));
+            setBanList(prev => prev.map((ban, index) =>
+                index === users.findIndex(user => user.id === id)
+                    ? !ban
+                    : ban
+            ));
         }
         catch (err) {
             if (err instanceof Error)
@@ -99,104 +113,117 @@ export default function UserManagement() {
         }
     }
 
-    const pieChartData = [
-        { name: "Activos", value: users.filter(u => !u.isBanned).length },
-        { name: "Bloqueados", value: users.filter(u => u.isBanned).length }
-    ];
+    function handleModalClose() {
+        setShowModal(false);
+        window.history.replaceState({}, '');
+    }
 
+    const pieChartData = [
+        { name: "Activos", value: banList.filter(isBanned => !isBanned).length },
+        { name: "Bloqueados", value: banList.filter(isBanned => isBanned).length }
+    ];
     const COLORS = ['#26D12A', '#dc3545'];
 
-    const evolutionData = getEvolutionData(users, u => u.createdAt);
+    const evolutionData = getEvolutionData(userDates, date => date);
+
+    useEffect(() => {
+        handleLoadUsers(0, 10);
+        handleLoadLineChartData();
+        handleLoadPieChartData();
+    }, []);
 
     return (
-        <>
-            {isLoading ? (
-                <Spinner />
-            ) : error ? (
-                <ErrorCard text={error} />
-            ) : (
-                <div>
-                    <FeedbackModal
-                        show={showModal}
-                        onHide={handleModalClose}
-                        title={location.state?.modalTitle}
-                        message={location.state?.modalMessage}
-                        navButton={location.state?.navButton}
-                        navButtonText={location.state?.navButtonText}
-                        navUrl={location.state?.navUrl}
-                        buttonText={location.state?.buttonText}
-                    />
-                    <div className="ot-panel-header">
-                        <h1 className="ot-panel-title">Panel de gestión de usuarios</h1>
+        <div>
+            <FeedbackModal
+                show={showModal}
+                onHide={handleModalClose}
+                title={location.state?.modalTitle}
+                message={location.state?.modalMessage}
+                navButton={location.state?.navButton}
+                navButtonText={location.state?.navButtonText}
+                navUrl={location.state?.navUrl}
+                buttonText={location.state?.buttonText}
+            />
+            <div className="ot-panel-header">
+                <h1 className="ot-panel-title">Panel de gestión de usuarios</h1>
 
-                        <Button onClick={() => navigate('/admin/create')} className="ot-panel-action ot-panel-action--inline">
-                            <i className="bi bi-plus-circle"></i>
-                            Crear nueva cuenta de administración
-                        </Button>
-                    </div>
+                <Button onClick={() => navigate('/admin/create')} className="ot-panel-action ot-panel-action--inline">
+                    <i className="bi bi-plus-circle"></i>
+                    Crear nueva cuenta de administración
+                </Button>
+            </div>
 
-                    <h2 className="ot-panel-subtitle">Información general</h2>
+            <h2 className="ot-panel-subtitle">Información general</h2>
 
-                    <Row className="g-3 mb-3">
-                        <Col md={4}>
-                            <StatCard value={String(totalUsers)} label="Usuarios totales" className="ot-stat-card--users" />
-                        </Col>
-                        <Col md={8}>
-                            <div className="ot-chart-card">
-                                <h3 className="ot-chart-title">Estado de los usuarios</h3>
-                                <ResponsiveContainer width="100%" height={220}>
-                                    <PieChart>
-                                        <Pie
-                                            data={pieChartData}
-                                            dataKey="value"
-                                            nameKey="name"
-                                            cx="50%"
-                                            cy="50%"
-                                            outerRadius={75}
-                                            label
-                                        >
-                                            {pieChartData.map((_, index) => (
-                                                <Cell key={index} fill={COLORS[index]} />
-                                            ))}
-                                        </Pie>
-                                        <Tooltip />
-                                        <Legend />
-                                    </PieChart>
-                                </ResponsiveContainer>
-                            </div>
-                        </Col>
-                    </Row>
-
-                    <div className="ot-chart-card mb-4">
-                        <h3 className="ot-chart-title">Evolución de usuarios registrados</h3>
-                        <ResponsiveContainer width="100%" height={260}>
-                            <LineChart data={evolutionData}>
-                                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E7E4" />
-                                <XAxis dataKey="period" stroke="#6B7280" />
-                                <YAxis allowDecimals={false} stroke="#6B7280" />
+            <Row className="g-3 mb-3">
+                <Col md={4}>
+                    <StatCard value={String(totalUsers)} label="Usuarios totales" className="ot-stat-card--users" />
+                </Col>
+                <Col md={8}>
+                    <div className="ot-chart-card">
+                        <h3 className="ot-chart-title">Estado de los usuarios</h3>
+                        <ResponsiveContainer width="100%" height={220}>
+                            {pieChartError ? <ErrorCard text={pieChartError} /> : <PieChart>
+                                <Pie
+                                    data={pieChartData}
+                                    dataKey="value"
+                                    nameKey="name"
+                                    cx="50%"
+                                    cy="50%"
+                                    outerRadius={75}
+                                    label
+                                >
+                                    {pieChartData.map((_, index) => (
+                                        <Cell key={index} fill={COLORS[index]} />
+                                    ))}
+                                </Pie>
                                 <Tooltip />
                                 <Legend />
-                                <Line
-                                    type="monotone"
-                                    dataKey="total"
-                                    name="Usuarios acumulados"
-                                    stroke="#26D12A"
-                                    strokeWidth={3}
-                                    dot={{ r: 4 }}
-                                    activeDot={{ r: 6 }}
-                                />
-                            </LineChart>
+                            </PieChart>}
                         </ResponsiveContainer>
                     </div>
+                </Col>
+            </Row>
 
-                    <h2 className="ot-panel-subtitle">Lista de usuarios registrados</h2>
-                    {banError && <ErrorCard text={banError} />}
-                    {users.map((user, index) => (
+            <div className="ot-chart-card mb-4">
+                <h3 className="ot-chart-title">Evolución de usuarios registrados</h3>
+                <ResponsiveContainer width="100%" height={260}>
+                    {chartError ? <ErrorCard text={chartError} /> :
+                        <LineChart data={evolutionData}>
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E4E7E4" />
+                            <XAxis dataKey="period" stroke="#6B7280" />
+                            <YAxis allowDecimals={false} stroke="#6B7280" />
+                            <Tooltip />
+                            <Legend />
+                            <Line
+                                type="monotone"
+                                dataKey="total"
+                                name="Usuarios acumulados"
+                                stroke="#26D12A"
+                                strokeWidth={3}
+                                dot={{ r: 4 }}
+                                activeDot={{ r: 6 }}
+                            />
+                        </LineChart>}
+                </ResponsiveContainer>
+            </div>
+
+            <h2 className="ot-panel-subtitle">Lista de usuarios registrados</h2>
+            {banError && <ErrorCard text={banError} />}
+            <div className="ot-user-list-container">
+                {isLoading ? (
+                    <div className="ot-spinner-wrap">
+                        <Spinner />
+                    </div>
+                ) : error ? (
+                    <ErrorCard text={error} />
+                ) : (
+                    users.map((user, index) => (
                         <div
                             key={user.id}
                             className="ot-poi-list-item"
                             style={{
-                                animationDelay: `${(index < 10 ? index : (index - 10) % 5) * 0.05}s`
+                                animationDelay: `${index * 0.05}s`
                             }}
                         >
                             <UserListItem
@@ -237,24 +264,15 @@ export default function UserManagement() {
                                 }
                             />
                         </div>
-                    ))}
-                    <div className="text-center mt-5 mb-4">
-                        {isLoadingMore ? <div className="ot-poi-load-more-spinner"><Spinner /></div>
-                            : !isLastPage && <Button
-                                variant="outline-success"
-                                className="ot-tour-card__btn d-inline-flex align-items-center justify-content-center load-more-button"
-                                style={{ gap: '0.5rem' }}
-                                onClick={handleLoadMore}
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="currentColor" viewBox="0 0 16 16">
-                                    <path fillRule="evenodd" d="M8 3a5 5 0 1 0 4.546 2.914.5.5 0 0 1 .908-.417A6 6 0 1 1 8 2z" />
-                                    <path d="M8 4.466V.534a.25.25 0 0 1 .41-.192l2.36 1.966c.12.1.12.284 0 .384L8.41 4.658A.25.25 0 0 1 8 4.466" />
-                                </svg>
-                                Cargar más
-                            </Button>}
-                    </div>
-                </div>
-            )}
-        </>
+                    ))
+                )}
+            </div>
+            <PaginationBar
+                totalPages={totalPages}
+                currentPage={currentPage + 1}
+                onPageChange={(page) => handleLoadUsers(page - 1, 10)}
+                className="mt-4 pt-2"
+            />
+        </div>
     );
 }

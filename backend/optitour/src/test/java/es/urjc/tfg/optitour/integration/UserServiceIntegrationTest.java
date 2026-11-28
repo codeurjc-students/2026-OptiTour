@@ -16,6 +16,9 @@ import javax.sql.rowset.serial.SerialException;
 
 import java.sql.Blob;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -58,9 +61,16 @@ public class UserServiceIntegrationTest extends BaseIntegrationTest {
         repository.deleteAll();
 
         for (int i = 0; i < 3; i++) {
-            repository.save(
-                    new User("example" + i + "@example.com", encoder.encode("demo1234"), "example" + i, "111 111 111",
-                            false, "USER"));
+            User user = new User("example" + i + "@example.com", encoder.encode("demo1234"), "example" + i,
+                    "111 111 111",
+                    false, "USER");
+
+            LocalDate date = LocalDate.of(2026, 12, 25);
+            LocalTime time = LocalTime.of(20, 0);
+            LocalDateTime sample = LocalDateTime.of(date, time);
+
+            user.setCreatedAt(sample);
+            repository.save(user);
         }
     }
 
@@ -245,11 +255,37 @@ public class UserServiceIntegrationTest extends BaseIntegrationTest {
 
     @Test
     @DisplayName("getPagedUsers method should return the requested page from the database")
-    void getPagedPoisTest() {
+    void getPagedUsersIntegrationTest() {
         Page<User> result = service.getPagedUsers(PageRequest.of(0, 2));
 
         assertEquals(2, result.getContent().size());
         assertEquals(3, result.getTotalElements());
         assertEquals("example0@example.com", result.getContent().get(0).getEmail());
+    }
+
+    @Test
+    @DisplayName("getUsersDates method should return the correct dates list")
+    public void getUserDatesIntegrationTest() {
+        List<LocalDateTime> result = service.getUsersDates();
+
+        assertNotNull(result);
+        assertEquals(3, result.size());
+
+        for (LocalDateTime date : result)
+            assertEquals(
+                    LocalDate.of(date.getYear(), date.getMonth(), date.getDayOfMonth()),
+                    LocalDate.of(2026, 12, 25));
+    }
+
+    @Test
+    @DisplayName("getAllBannedValues should return correct and ordered booean list")
+    public void getAllBannedValuesIntegrationTest() {
+        List<Boolean> result = service.getAllBannedValues();
+
+        assertNotNull(result);
+        assertEquals(3, result.size());
+
+        for (Boolean isBanned : result)
+            assertFalse(isBanned);
     }
 }

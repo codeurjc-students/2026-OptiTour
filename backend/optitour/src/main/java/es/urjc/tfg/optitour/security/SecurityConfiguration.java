@@ -62,6 +62,8 @@ public class SecurityConfiguration {
                         // PRIVATE ENDPOINTS
                         // User endpoints
                         .requestMatchers(HttpMethod.GET, "/user/").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/user/date").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/user/banned").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/user/admin").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/user/password").hasAnyRole("USER", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/user/*").hasRole("ADMIN")
@@ -71,6 +73,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.POST, "/user/**").authenticated()
                         // Point of interest endpoints
                         .requestMatchers(HttpMethod.GET, "/point-of-interest/").hasAnyRole("ADMIN", "USER")
+                        .requestMatchers(HttpMethod.GET, "/point-of-interest/date").hasAnyRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/point-of-interest/").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/point-of-interest/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/point-of-interest/**").hasRole("ADMIN")

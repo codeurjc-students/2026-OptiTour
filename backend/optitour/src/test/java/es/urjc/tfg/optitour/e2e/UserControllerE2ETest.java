@@ -15,6 +15,9 @@ import javax.sql.rowset.serial.SerialException;
 
 import java.sql.Blob;
 import java.sql.SQLException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -31,6 +34,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import es.urjc.tfg.optitour.BaseIntegrationTest;
 import es.urjc.tfg.optitour.DTO.UserDTO;
 import es.urjc.tfg.optitour.DTO.UserEditDTO;
+import es.urjc.tfg.optitour.DTO.BannedStatsDTO;
+import es.urjc.tfg.optitour.DTO.CreatedDatesDTO;
 import es.urjc.tfg.optitour.DTO.ImageDTO;
 import es.urjc.tfg.optitour.DTO.PasswordDTO;
 import es.urjc.tfg.optitour.DTO.PasswordEditDTO;
@@ -112,6 +117,14 @@ public class UserControllerE2ETest extends BaseIntegrationTest {
 
                 Blob imageFile = new SerialBlob("fake image".getBytes(StandardCharsets.UTF_8));
                 newUser.setProfileImage(imageFile);
+
+                LocalDate date = LocalDate.of(2026, 12, 25);
+                LocalTime time = LocalTime.of(20, 0);
+                LocalDateTime sample = LocalDateTime.of(date, time);
+
+                newUser.setCreatedAt(sample);
+                otherUser.setCreatedAt(sample);
+                adminUser.setCreatedAt(sample);
 
                 repository.save(newUser);
                 repository.save(adminUser);
@@ -566,8 +579,79 @@ public class UserControllerE2ETest extends BaseIntegrationTest {
                                 .statusCode(403);
         }
 
-        // ---------------- FIELD VALIDATION TESTS --------------------------------
+        @Test
+        @DisplayName("getUserChartData should return a CreatedDatesDTO objetc with the correct date")
+        public void getUserChartDataE2ETest() {
+                String adminToken = getAdminAuthToken();
 
+                CreatedDatesDTO result = given()
+                                .cookie("AuthToken", adminToken)
+                                .when()
+                                .get("/api/v1/user/date")
+                                .then()
+                                .statusCode(200)
+                                .extract().as(CreatedDatesDTO.class);
+
+                List<LocalDateTime> resultList = result.createdDates();
+                assertNotNull(resultList);
+                assertEquals(3, resultList.size());
+
+                for (LocalDateTime date : resultList)
+                        assertEquals(LocalDate.of(date.getYear(), date.getMonth(), date.getDayOfMonth()),
+                                        LocalDate.of(2026, 12, 25));
+        }
+
+        @Test
+        @DisplayName("getUserChartData endpoint should return 403 if user is not admin")
+        public void getUserChartDataNoAuthE2ETest() {
+                String userToken = getUserAuthToken();
+
+                given()
+                                .cookie("AuthToken", userToken)
+                                .when()
+                                .get("/api/v1/user/date")
+                                .then()
+                                .statusCode(403);
+        }
+
+        @Test
+        @DisplayName("getBannedChartData endpoint should return the correct boolean list into a CreateDateDTO objetct")
+        public void getBannedChartDataE2ETest() {
+                String adminToken = getAdminAuthToken();
+
+                BannedStatsDTO result = given()
+                                .cookie("AuthToken", adminToken)
+                                .when()
+                                .get("/api/v1/user/banned")
+                                .then()
+                                .statusCode(200)
+                                .extract().as(BannedStatsDTO.class);
+
+                List<Boolean> resultList = result.bannedList();
+
+                assertNotNull(resultList);
+                assertEquals(3, resultList.size());
+
+                List<Boolean> actual = repository.findAllBanned();
+
+                for (int i = 0; i < 3; i++)
+                        assertEquals(actual.get(i), resultList.get(i));
+        }
+
+        @Test
+        @DisplayName("getBannedChartData endpoint should return 403 if user is not admin")
+        public void getbannedChartDataNoAuthE2ETest() {
+                String userToken = getUserAuthToken();
+
+                given()
+                                .cookie("AuthToken", userToken)
+                                .when()
+                                .get("/api/v1/user/banned")
+                                .then()
+                                .statusCode(403);
+        }
+
+        // ---------------- FIELD VALIDATION TESTS --------------------------------
         // ---------------- EMAIL VALIDATION TESTS --------------------------------
 
         @Test
