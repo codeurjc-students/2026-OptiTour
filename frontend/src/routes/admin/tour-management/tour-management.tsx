@@ -144,7 +144,7 @@ export default function GestionToursPage() {
                                                 Editar
                                             </Button>
                                             <Button as={Link as any} to={`/tour/${tour.id}`}>
-                                                Detalle
+                                                Ver detalle
                                             </Button>
                                             <Button variant="outline-danger" onClick={() => { handleOpenActionModal(tour) }}>
                                                 Eliminar
