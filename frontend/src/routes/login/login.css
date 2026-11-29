@@ -7,7 +7,6 @@
   min-height: 100vh;
 }
 
-/* ----- Panel izquierdo: logo + imagen de portada ----- */
 .ot-login__visual {
   position: relative;
   min-height: 260px;
@@ -66,7 +65,6 @@
   pointer-events: none;
 }
 
-/* ----- Overlay de carga de pantalla completa ----- */
 .ot-login__loading-overlay {
   position: fixed;
   inset: 0;
@@ -87,7 +85,6 @@
   user-select: none;
 }
 
-/* ----- Panel derecho: formulario ----- */
 .ot-login__panel {
   position: relative;
   display: flex;
@@ -290,29 +287,28 @@
   color: var(--ot-text);
 }
 
-/* ----- Responsive: apila los paneles en móvil/tablet ----- */
 @media (max-width: 767.98px) {
   .ot-login__row {
-  min-height: auto;
+    min-height: auto;
   }
 
   .ot-login__visual {
-  min-height: 180px;
-  padding: 1.25rem;
+    min-height: 180px;
+    padding: 1.25rem;
   }
 
   .ot-login__visual-content {
-  width: min(100%, 360px);
-  padding: 1.75rem 1.25rem;
+    width: min(100%, 360px);
+    padding: 1.75rem 1.25rem;
   }
 
   .ot-login__visual-logo {
-  width: min(100%, 210px);
-  margin-bottom: 1rem;
+    width: min(100%, 210px);
+    margin-bottom: 1rem;
   }
 
   .ot-login__visual-tagline {
-  font-size: 0.9rem;
+    font-size: 0.9rem;
   }
 
   .ot-login__visual-error {
@@ -323,24 +319,24 @@
   }
 
   .ot-login__panel {
-  padding: 2.5rem 1.25rem 2.5rem;
+    padding: 2.5rem 1.25rem 2.5rem;
   }
 
   .ot-login__back-actions {
-  position: static;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  width: 100%;
-  margin-top: 2rem;
-  padding: 0;
+    position: static;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+    margin-top: 2rem;
+    padding: 0;
   }
 
   .ot-login__back-btn {
-  display: flex;
-  width: 100%;
-  margin-top: 0;
-  text-align: center;
-  justify-content: center;
+    display: flex;
+    width: 100%;
+    margin-top: 0;
+    text-align: center;
+    justify-content: center;
   }
 }

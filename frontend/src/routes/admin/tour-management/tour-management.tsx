@@ -111,7 +111,7 @@ export default function GestionToursPage() {
             <div>
                 <div className="ot-panel-header">
                     <h1 className="ot-panel-title">Gestión de tours</h1>
-                    <Link to="/route-builder" className="btn ot-panel-action ot-panel-action--inline text-decoration-none">
+                    <Link to="/tour-builder" className="btn ot-panel-action ot-panel-action--inline text-decoration-none">
                         Crear tour público
                     </Link>
                 </div>

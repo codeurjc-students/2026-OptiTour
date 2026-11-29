@@ -3,23 +3,19 @@ import InteractiveMap from '../../components/interactive-map/interactive-map';
 import ListItem from '../../components/list-item/list-item';
 import PanelSearch from '../../components/panel-search/panel-search';
 import './route-builder.css';
+import { useEffect, useState } from 'react';
+import type { PointOfInterestDTO } from '../../dto/point-of-interest-dto';
+import PaginationBar from '../../components/pagination-bar/pagination-bar';
+import { getPoisByPage } from '../../service/point-of-interest-service';
+import Spinner from '../../components/spinner/spinner';
+import ErrorCard from '../../components/error-card/error-card';
+import { API_BASE_URL } from '../../service/api-config';
 
 export function meta() {
     return [
         { title: "Creador de Rutas | OptiTour" },
     ];
 }
-
-interface PointOfInterest {
-    id: number;
-    title: string;
-}
-
-const searchResults: PointOfInterest[] = [
-    { id: 1, title: '<<Punto de interés 1>>' },
-    { id: 2, title: '<<Punto de interés 2>>' },
-    { id: 3, title: '<<Punto de interés 3>>' },
-];
 
 const walkIcon = (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
@@ -41,51 +37,106 @@ const carIcon = (
     </svg>
 );
 
-function RouteBuilderPage() {
+export default function RouteBuilderPage() {
+    const [pois, setPois] = useState<PointOfInterestDTO[]>([]);
+    const [isLoading, setIsLoading] = useState<boolean>(false);
+    const [error, setError] = useState<string | null>(null);
+    const [totalPages, setTotalPages] = useState<number>(0);
+    const [currentPage, setCurrentPage] = useState<number>(0);
+    const [selectedPois, setSelectedPois] = useState<PointOfInterestDTO[]>([]);
+
+    async function handleLoadPois(page: number, size: number) {
+        setIsLoading(true);
+        try {
+            const response = await getPoisByPage(page, size);
+            setPois(response.content);
+            setTotalPages(response.page.totalPages);
+            setCurrentPage(page);
+        }
+        catch (err) {
+            err instanceof Error
+                ? setError(err.message)
+                : setError("Se ha producido un error al cargar los puntos de interés.");
+        }
+        finally {
+            setIsLoading(false);
+        }
+    }
+
+    function handleAddPoi(poi: PointOfInterestDTO) {
+        setSelectedPois([...selectedPois, poi]);
+        console.log(selectedPois);
+    }
+
+    function handleRemovePoi(poi: PointOfInterestDTO) {
+        setSelectedPois(selectedPois.filter((listPoi) => { return listPoi != poi }));
+        console.log(selectedPois);
+    }
+
+    useEffect(() => { handleLoadPois(0, 5) }, []);
+
     return (
         <Container fluid className="ot-route-builder">
             <Row className="g-3">
                 <Col lg={8} className="ot-route-builder__map-col">
-                    <InteractiveMap />
+                    <InteractiveMap pois={selectedPois} />
                 </Col>
 
                 <Col lg={4}>
                     <aside className="ot-route-builder__panel">
+                        <h2 className="ot-panel-subtitle">¿Qué quieres visitar?</h2>
                         <PanelSearch placeholder="Busca puntos de interés" />
+                        {error ? <ErrorCard text={error} /> :
+                            <>
+                                <div className="ot-route-builder__results-card">
+                                    {isLoading ? <Spinner /> : pois.map((poi) => (
+                                        <ListItem
+                                            key={poi.id}
+                                            title={poi.name}
+                                            layout="stacked"
+                                            imageSrc={`${API_BASE_URL}/image/${poi.images[0].id}`}
+                                            actions={
+                                                <>
+                                                    {
+                                                        selectedPois.includes(poi) ?
+                                                            <Button className="ot-route-builder__add-btn" onClick={() => handleRemovePoi(poi)}>
+                                                                Quitar del tour
+                                                            </Button>
+                                                            :
+                                                            <Button className="ot-route-builder__add-btn" onClick={() => handleAddPoi(poi)}>
+                                                                Añadir al tour
+                                                            </Button>
+                                                    }
 
-                        <div className="ot-route-builder__results-card">
-                            {searchResults.map((poi) => (
-                                <ListItem
-                                    key={poi.id}
-                                    title={poi.title}
-                                    layout="stacked"
-                                    actions={
-                                        <>
-                                            <Button className="ot-route-builder__add-btn">Añadir al tour</Button>
-                                            <Button href="/poidetail" variant="outline-dark">
-                                                Ver detalle
-                                            </Button>
-                                        </>
-                                    }
-                                />
-                            ))}
-                        </div>
+                                                    <Button href={`/point-of-interest/${poi.id}`} variant="outline-dark">
+                                                        Ver detalle
+                                                    </Button>
+                                                </>
+                                            }
+                                        />
+                                    ))}
 
-                        <div className="ot-route-builder__calc-card">
-                            <Button variant="outline-dark" className="ot-route-builder__calc-btn">
-                                <span className="ot-route-builder__calc-icon">{walkIcon}</span>
-                                Calcular ruta a pie
-                            </Button>
-                            <Button variant="outline-dark" className="ot-route-builder__calc-btn">
-                                <span className="ot-route-builder__calc-icon">{carIcon}</span>
-                                Calcular ruta en coche
-                            </Button>
-                        </div>
+                                    <PaginationBar
+                                        totalPages={totalPages}
+                                        currentPage={currentPage + 1}
+                                        onPageChange={(page) => { handleLoadPois(page - 1, 5) }} className="mt-2" />
+                                </div>
+
+                                <div className="ot-route-builder__calc-card">
+                                    <Button variant="outline-dark" className="ot-route-builder__calc-btn">
+                                        <span className="ot-route-builder__calc-icon">{walkIcon}</span>
+                                        Calcular ruta a pie
+                                    </Button>
+                                    <Button variant="outline-dark" className="ot-route-builder__calc-btn">
+                                        <span className="ot-route-builder__calc-icon">{carIcon}</span>
+                                        Calcular ruta en coche
+                                    </Button>
+                                </div>
+                            </>
+                        }
                     </aside>
                 </Col>
             </Row>
         </Container>
     );
 }
-
-export default RouteBuilderPage;
