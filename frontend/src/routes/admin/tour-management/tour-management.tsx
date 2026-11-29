@@ -10,6 +10,7 @@ import Spinner from '../../../components/spinner/spinner';
 import ErrorCard from '../../../components/error-card/error-card';
 import { API_BASE_URL } from '../../../service/api-config';
 import './tour-management.css';
+import ActionModal from '../../../components/action-modal/action-modal';
 
 export function meta() {
     return [
@@ -25,6 +26,8 @@ export default function GestionToursPage() {
     const [currentPage, setCurrentPage] = useState<number>(0);
     const [isLoadingDelete, setIsLoadingDelete] = useState<boolean>(false);
     const [deleteError, setDeleteError] = useState<string | null>(null);
+    const [showActionModal, setShowActionModal] = useState<boolean>(false);
+    const [tourToDelete, setTourToDelete] = useState<TourDTO>();
 
     async function handleLoadTours(page: number, size: number) {
         setIsLoading(true);
@@ -46,7 +49,7 @@ export default function GestionToursPage() {
         }
     }
 
-    async function handleDeleteButton(id: number) {
+    async function handleDeleteTour(id: number) {
         setIsLoadingDelete(true);
         try {
             const response = await deleteTourById(id);
@@ -62,61 +65,84 @@ export default function GestionToursPage() {
         }
     }
 
+    function handleOpenActionModal(tour: TourDTO) {
+        setShowActionModal(true);
+        setTourToDelete(tour);
+    }
+
+    function handleDeleteActionModalClose() {
+        setShowActionModal(false);
+        window.history.replaceState({}, '');
+    }
+
     useEffect(() => { handleLoadTours(0, 10) }, []);
     return (
-        <div>
-            <div className="ot-panel-header">
-                <h1 className="ot-panel-title">Gestión de tours</h1>
-                <Link to="/route-builder" className="btn ot-panel-action ot-panel-action--inline text-decoration-none">
-                    Crear tour público
-                </Link>
+        <>
+            <ActionModal
+                show={showActionModal}
+                onHide={handleDeleteActionModalClose}
+                title="¿Seguro que quieres borrar este tour?"
+                message={tourToDelete ? `Se borrará permanentemente el siguiente tour:\n${tourToDelete!.name}\nSe desvincularán los puntos de interés asociados y las imágenes también serán eliminadas del sistema.` : ""}
+                actionButtonHandler={() => { handleDeleteTour(tourToDelete!.id); handleDeleteActionModalClose() }}
+                actionButtonText={isLoadingDelete ? "Borrando..." : "Sí, borrar"}
+                closeButtonText="No, volver al panel"
+                actionError={deleteError!}
+            />
+
+            <div>
+                <div className="ot-panel-header">
+                    <h1 className="ot-panel-title">Gestión de tours</h1>
+                    <Link to="/route-builder" className="btn ot-panel-action ot-panel-action--inline text-decoration-none">
+                        Crear tour público
+                    </Link>
+                </div>
+
+                <h2 className="ot-panel-subtitle">Lista de tours</h2>
+                <PanelSearch placeholder="Busca tours por nombre" />
+
+                {deleteError && <ErrorCard text={deleteError} />}
+
+                <div className="ot-tour-list-container">
+                    {isLoading ? (
+                        <Spinner />
+                    ) : error ? (
+                        <ErrorCard text={error} />
+                    ) : (
+                        tours.map((tour, index) => (
+                            <div
+                                key={tour.id}
+                                className="ot-tour-list-item"
+                                style={{
+                                    animationDelay: `${index * 0.05}s`
+                                }}
+                            >
+                                <ListItem
+                                    imageSrc={tour.images && tour.images.length > 0 ? `${API_BASE_URL}/image/${tour.images[0].id}` : undefined}
+                                    title={tour.name}
+                                    actions={
+                                        <>
+                                            <Button as={Link as any} to={`/admin/tours/${tour.id}/editar`}>
+                                                Editar
+                                            </Button>
+                                            <Button as={Link as any} to={`/tour/${tour.id}`}>
+                                                Detalle
+                                            </Button>
+                                            <Button variant="outline-danger" onClick={() => { handleOpenActionModal(tour) }}>
+                                                Eliminar
+                                            </Button>
+                                        </>
+                                    }
+                                />
+                            </div>
+                        ))
+                    )}
+                </div>
+
+                <PaginationBar
+                    totalPages={totalPages}
+                    currentPage={currentPage + 1}
+                    onPageChange={(page) => { handleLoadTours(page - 1, 10) }} className="mt-4 pt-2" />
             </div>
-
-            <h2 className="ot-panel-subtitle">Lista de tours</h2>
-            <PanelSearch placeholder="Busca tours por nombre" />
-
-            {deleteError && <ErrorCard text={deleteError} />}
-
-            <div className="ot-tour-list-container">
-                {isLoading ? (
-                    <Spinner />
-                ) : error ? (
-                    <ErrorCard text={error} />
-                ) : (
-                    tours.map((tour, index) => (
-                        <div
-                            key={tour.id}
-                            className="ot-tour-list-item"
-                            style={{
-                                animationDelay: `${index * 0.05}s`
-                            }}
-                        >
-                            <ListItem
-                                imageSrc={tour.images && tour.images.length > 0 ? `${API_BASE_URL}/image/${tour.images[0].id}` : undefined}
-                                title={tour.name}
-                                actions={
-                                    <>
-                                        <Button as={Link as any} to={`/admin/tours/${tour.id}/editar`}>
-                                            Editar
-                                        </Button>
-                                        <Button as={Link as any} to={`/tour/${tour.id}`}>
-                                            Detalle
-                                        </Button>
-                                        <Button variant="outline-danger" onClick={() => { handleDeleteButton(tour.id) }}>
-                                            Eliminar
-                                        </Button>
-                                    </>
-                                }
-                            />
-                        </div>
-                    ))
-                )}
-            </div>
-
-            <PaginationBar
-                totalPages={totalPages}
-                currentPage={currentPage + 1}
-                onPageChange={(page) => { handleLoadTours(page - 1, 10) }} className="mt-4 pt-2" />
-        </div>
+        </>
     );
 }
