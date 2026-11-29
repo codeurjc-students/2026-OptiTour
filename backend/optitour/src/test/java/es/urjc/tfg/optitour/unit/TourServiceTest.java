@@ -1,5 +1,6 @@
 package es.urjc.tfg.optitour.unit;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 import java.util.ArrayList;
@@ -13,6 +14,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.server.ResponseStatusException;
 
+import es.urjc.tfg.optitour.DTO.TourDTO;
+import es.urjc.tfg.optitour.mapper.TourMapper;
 import es.urjc.tfg.optitour.model.PointOfInterest;
 import es.urjc.tfg.optitour.model.Tour;
 import es.urjc.tfg.optitour.repository.TourRepository;
@@ -27,15 +30,17 @@ public class TourServiceTest {
 	TourRepository repositoryMock;
 	TourService service;
 	List<Tour> tours;
+	TourMapper mapperMock;
 
 	// Given: We have a mocked database with 3 tours
 	@BeforeEach
 	void setUpMocks() {
 		// We create a mock for the database repository, using the mockito library
 		repositoryMock = mock(TourRepository.class);
+		mapperMock = mock(TourMapper.class);
 
 		// Now, we can create a testService whitch database is the mock we created
-		service = new TourService(repositoryMock);
+		service = new TourService(repositoryMock, mapperMock);
 
 		// We create an example list
 		tours = new ArrayList<Tour>();
@@ -49,7 +54,8 @@ public class TourServiceTest {
 	@DisplayName("getPagedTours method should return the requested page")
 	void getPagedToursTest() {
 		PageRequest pageRequest = PageRequest.of(0, 2);
-		when(repositoryMock.findAll(pageRequest)).thenReturn(new PageImpl<>(tours.subList(0, 2), pageRequest, tours.size()));
+		when(repositoryMock.findAll(pageRequest))
+				.thenReturn(new PageImpl<>(tours.subList(0, 2), pageRequest, tours.size()));
 
 		Page<Tour> result = service.getPagedTours(pageRequest);
 
@@ -98,4 +104,29 @@ public class TourServiceTest {
 		assertEquals("404 NOT_FOUND \"No existe ningún tour con el ID 5.\"", ex.getMessage());
 	}
 
+	@Test
+	@DisplayName("deleteTourById should call repository method and return correcto dto object")
+	public void deleteTourByIdTest() {
+		Tour deleted = tours.get(0);
+		when(repositoryMock.findById(0)).thenReturn(Optional.of(deleted));
+		when(mapperMock.toDTO(deleted)).thenReturn(
+				new TourDTO(deleted.getId(), deleted.getName(), deleted.getDescription(), List.of(), List.of()));
+
+		TourDTO result = service.deleteTourById(0);
+
+		assertNotNull(result);
+		assertEquals(deleted.getName(), result.name());
+		assertEquals(deleted.getDescription(), result.description());
+		verify(repositoryMock).delete(any(Tour.class));
+	}
+
+	@Test
+	@DisplayName("deleteTourById should throw expcetion with incorrect id")
+	public void deleteTourByIdIncorrectIdTest() {
+		ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+			service.deleteTourById(1000);
+		});
+
+		assertEquals("404 NOT_FOUND \"No existe ningún tour con el ID 1000.\"", e.getMessage());
+	}
 }

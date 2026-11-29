@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -27,7 +28,8 @@ public class TourController {
     }
 
     @GetMapping("/")
-    public Page<TourDTO> getPagedTours(@PageableDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
+    public Page<TourDTO> getPagedTours(
+            @PageableDefault(sort = "id", direction = Sort.Direction.ASC) Pageable pageable) {
         return service.getPagedTours(pageable).map(mapper::toDTO);
     }
 
@@ -35,5 +37,10 @@ public class TourController {
     public TourDTO getTourById(@PathVariable long id) {
         Tour tour = service.getTourById(id);
         return mapper.toDTO(tour);
+    }
+
+    @DeleteMapping("/{id}")
+    public TourDTO deleteTour(@PathVariable long id) {
+        return service.deleteTourById(id);
     }
 }

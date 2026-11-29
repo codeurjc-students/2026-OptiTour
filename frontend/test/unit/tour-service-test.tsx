@@ -1,5 +1,5 @@
 import { expect, test, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 
 import Index from '../../src/routes/index/index'
@@ -8,6 +8,7 @@ import * as service from '../../src/service/tour-service'
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { TourDTO } from '../../src/dto/tour-dto';
 import TourManagement from '../../src/routes/admin/tour-management/tour-management';
+import { loginAs } from '../integration/integration-test-setup'
 
 // First of all, we mock the service that make the request to backend:
 vi.mock('../../src/service/tour-service');
@@ -43,39 +44,39 @@ test('Index displays tour list from request', async () => {
     });
 });
 
-test('Tour detail displays rquested tour information properly', async () => {
-    const testTour = {
-        id: 1,
-        name: "Madrid, España",
-        description: "Descubre la capital de España, sus museos y su vibrante vida nocturna.",
-        pois: [
-            {
-                id: 1,
-                name: "Museo del Prado",
-                description: "Pinacoteca con obras maestras de Velázquez y Goya.",
-                city: "Madrid",
-                address: "Calle de Ruiz de Alarcón, 23",
-                coords: "40.4137818,-3.6921271"
-            },
-            {
-                id: 2,
-                name: "Parque del Retiro",
-                description: "Pulmón verde histórico con su estanque grande y Palacio de Cristal.",
-                city: "Madrid",
-                address: "Plaza de la Independencia, 7",
-                coords: "40.4152606,-3.6844995"
-            },
-            {
-                id: 3,
-                name: "Palacio Real",
-                description: "Residencia oficial de los reyes de España y jardines de Sabatini.",
-                city: "Madrid",
-                address: "Calle de Bailén, s/n",
-                coords: "40.417955,-3.714312"
-            }
-        ]
-    };
+const testTour = {
+    id: 1,
+    name: "Madrid, España",
+    description: "Descubre la capital de España, sus museos y su vibrante vida nocturna.",
+    pois: [
+        {
+            id: 1,
+            name: "Museo del Prado",
+            description: "Pinacoteca con obras maestras de Velázquez y Goya.",
+            city: "Madrid",
+            address: "Calle de Ruiz de Alarcón, 23",
+            coords: "40.4137818,-3.6921271"
+        },
+        {
+            id: 2,
+            name: "Parque del Retiro",
+            description: "Pulmón verde histórico con su estanque grande y Palacio de Cristal.",
+            city: "Madrid",
+            address: "Plaza de la Independencia, 7",
+            coords: "40.4152606,-3.6844995"
+        },
+        {
+            id: 3,
+            name: "Palacio Real",
+            description: "Residencia oficial de los reyes de España y jardines de Sabatini.",
+            city: "Madrid",
+            address: "Calle de Bailén, s/n",
+            coords: "40.417955,-3.714312"
+        }
+    ]
+};
 
+test('Tour detail displays rquested tour information properly', async () => {
     vi.mocked(service.getTourById).mockResolvedValue(testTour as TourDTO);
 
     render(
@@ -143,3 +144,35 @@ test('Checks if tour management shows tours and pagination bar calls service', a
     expect(screen.queryByText("Madrid, España")).not.toBeInTheDocument();
     expect(page2Button).toHaveAttribute('aria-current', 'page');
 });
+
+test('Checks if tour delete UI elements render properly', async () => {
+    vi.mocked(service.getToursByPage).mockResolvedValue({
+        content: [testTour as unknown as TourDTO],
+        page: { number: 0, totalPages: 1, totalElements: 1 }
+    } as any);
+    vi.mocked(service.deleteTourById).mockResolvedValue(testTour as unknown as TourDTO);
+
+    render(
+        <MemoryRouter>
+            <TourManagement />
+        </MemoryRouter>
+    );
+
+    const allDeleteButtons = await screen.findAllByRole('button', { name: "Eliminar" });
+    const firstDeleteButton = allDeleteButtons[0];
+    fireEvent.click(firstDeleteButton);
+
+    const confirmText = await screen.findByText(/Se borrará permanentemente el siguiente tour/);
+    expect(confirmText).toBeInTheDocument();
+    expect(confirmText.textContent).toContain(testTour.name);
+
+    const confirmButton = await screen.findByRole('button', { name: "Sí, borrar" });
+    fireEvent.click(confirmButton);
+
+    const confirmMessage = await screen.findByText(/^Se ha eliminado correctamente el tour /);
+    expect(confirmMessage).toBeInTheDocument();
+    expect(confirmMessage.textContent).toContain(testTour.name);
+
+    expect(service.deleteTourById).toHaveBeenCalledWith(testTour.id);
+});
+

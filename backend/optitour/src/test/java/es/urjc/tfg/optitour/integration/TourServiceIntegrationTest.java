@@ -3,9 +3,11 @@ package es.urjc.tfg.optitour.integration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,8 +65,9 @@ public class TourServiceIntegrationTest extends BaseIntegrationTest {
             List<PointOfInterest> pois = new ArrayList<PointOfInterest>(); // We add the POI list
 
             for (int j = 0; j < 3; j++) {
-                pois.add(new PointOfInterest("Test POI " + j, "Test desc " + j, "Test city", "TestAddress",
-                        "TestCoords"));
+                pois.add(poiRepository
+                        .save(new PointOfInterest("Test POI " + j, "Test desc " + j, "Test city", "TestAddress",
+                                "TestCoords")));
             }
 
             tour.setPois(pois);
@@ -76,6 +79,12 @@ public class TourServiceIntegrationTest extends BaseIntegrationTest {
     public void tearDown() {
         repository.deleteAll();
         poiRepository.deleteAll();
+    }
+
+    private long getFirstTourId() {
+        List<Tour> all = new ArrayList<>();
+        all = repository.findAll();
+        return all.get(0).getId();
     }
 
     @Test
@@ -127,4 +136,15 @@ public class TourServiceIntegrationTest extends BaseIntegrationTest {
         assertEquals("404 NOT_FOUND \"No existe ningún tour con el ID " + invalidId + ".\"", ex.getMessage());
     }
 
+    @Test
+    @DisplayName("deleteTourById should delete the correct tour from database")
+    public void deleteTourByIdIntegrationTest() {
+        long firstId = getFirstTourId();
+        service.deleteTourById(firstId);
+
+        // If tour was deleted, then it shouldn't be posible retreiving it again from
+        // database
+        Optional<Tour> result = repository.findById(firstId);
+        assertTrue(result.isEmpty());
+    }
 }

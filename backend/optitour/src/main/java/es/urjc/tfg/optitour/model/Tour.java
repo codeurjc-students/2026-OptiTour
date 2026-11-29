@@ -25,7 +25,7 @@ public class Tour {
     private String name;
     private String description;
 
-    @ManyToMany(cascade = jakarta.persistence.CascadeType.ALL)
+    @ManyToMany()
     private List<PointOfInterest> pois;
 
     @OneToMany(mappedBy = "tour", cascade = CascadeType.ALL, orphanRemoval = true)

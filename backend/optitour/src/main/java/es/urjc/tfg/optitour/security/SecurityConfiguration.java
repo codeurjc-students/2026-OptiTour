@@ -78,6 +78,8 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.DELETE, "/point-of-interest/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.POST, "/point-of-interest/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/point-of-interest/**").hasRole("ADMIN")
+                        // Tour endpoints
+                        .requestMatchers(HttpMethod.DELETE, "/tour/**").hasRole("ADMIN")
 
                         // PUBLIC ENDPOINTS
                         .requestMatchers(HttpMethod.POST, "/auth/logout").permitAll()
