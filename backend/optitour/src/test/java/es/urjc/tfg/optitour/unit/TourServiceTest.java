@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.server.ResponseStatusException;
 
+import es.urjc.tfg.optitour.mapper.TourMapper;
 import es.urjc.tfg.optitour.model.PointOfInterest;
 import es.urjc.tfg.optitour.model.Tour;
 import es.urjc.tfg.optitour.repository.TourRepository;
@@ -27,15 +28,17 @@ public class TourServiceTest {
 	TourRepository repositoryMock;
 	TourService service;
 	List<Tour> tours;
+	TourMapper mapperMock;
 
 	// Given: We have a mocked database with 3 tours
 	@BeforeEach
 	void setUpMocks() {
 		// We create a mock for the database repository, using the mockito library
 		repositoryMock = mock(TourRepository.class);
+		mapperMock = mock(TourMapper.class);
 
 		// Now, we can create a testService whitch database is the mock we created
-		service = new TourService(repositoryMock);
+		service = new TourService(repositoryMock, mapperMock);
 
 		// We create an example list
 		tours = new ArrayList<Tour>();
@@ -49,7 +52,8 @@ public class TourServiceTest {
 	@DisplayName("getPagedTours method should return the requested page")
 	void getPagedToursTest() {
 		PageRequest pageRequest = PageRequest.of(0, 2);
-		when(repositoryMock.findAll(pageRequest)).thenReturn(new PageImpl<>(tours.subList(0, 2), pageRequest, tours.size()));
+		when(repositoryMock.findAll(pageRequest))
+				.thenReturn(new PageImpl<>(tours.subList(0, 2), pageRequest, tours.size()));
 
 		Page<Tour> result = service.getPagedTours(pageRequest);
 

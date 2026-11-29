@@ -41,6 +41,6 @@ public class TourController {
 
     @DeleteMapping("/{id}")
     public TourDTO deleteTou(@PathVariable long id) {
-        return mapper.toDTO(service.deleteTourById(id));
+        return service.deleteTourById(id);
     }
 }

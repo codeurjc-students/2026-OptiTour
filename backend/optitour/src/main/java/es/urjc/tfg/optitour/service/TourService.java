@@ -8,15 +8,19 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import es.urjc.tfg.optitour.DTO.TourDTO;
+import es.urjc.tfg.optitour.mapper.TourMapper;
 import es.urjc.tfg.optitour.model.Tour;
 import es.urjc.tfg.optitour.repository.TourRepository;
 
 @Service
 public class TourService {
     private final TourRepository repository;
+    private final TourMapper mapper;
 
-    public TourService(TourRepository repository) {
+    public TourService(TourRepository repository, TourMapper mapper) {
         this.repository = repository;
+        this.mapper = mapper;
     }
 
     public void saveTour(Tour tour) {
@@ -39,10 +43,10 @@ public class TourService {
         return repository.findAll(pageable);
     }
 
-    public Tour deleteTourById(long id) {
+    public TourDTO deleteTourById(long id) {
         Tour deleted = getTourById(id);
-
+        TourDTO dto = mapper.toDTO(deleted);
         repository.delete(deleted);
-        return deleted;
+        return dto;
     }
 }

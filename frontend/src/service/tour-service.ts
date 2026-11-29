@@ -30,3 +30,19 @@ export async function getTourById(id: number) {
 
     return await response.json();
 }
+
+export async function deleteTourById(id: number) {
+    const url = `${API_BASE_URL}/${base_tour_url}/${id}`;
+
+    const response = await fetch(url, {
+        credentials: "include",
+        method: "DELETE"
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new ApiError(errorData.message, errorData.status, errorData.error);
+    }
+
+    return await response.json();
+}

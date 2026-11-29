@@ -5,7 +5,7 @@ import ListItem from '../../../components/list-item/list-item';
 import PaginationBar from '../../../components/pagination-bar/pagination-bar';
 import { useEffect, useState } from 'react';
 import type { TourDTO } from '../../../dto/tour-dto';
-import { getToursByPage } from '../../../service/tour-service';
+import { deleteTourById, getToursByPage } from '../../../service/tour-service';
 import Spinner from '../../../components/spinner/spinner';
 import ErrorCard from '../../../components/error-card/error-card';
 import { API_BASE_URL } from '../../../service/api-config';
@@ -23,6 +23,8 @@ export default function GestionToursPage() {
     const [error, setError] = useState<string | null>(null);
     const [totalPages, setTotalPages] = useState<number>(0);
     const [currentPage, setCurrentPage] = useState<number>(0);
+    const [isLoadingDelete, setIsLoadingDelete] = useState<boolean>(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
     async function handleLoadTours(page: number, size: number) {
         setIsLoading(true);
@@ -44,6 +46,22 @@ export default function GestionToursPage() {
         }
     }
 
+    async function handleDeleteButton(id: number) {
+        setIsLoadingDelete(true);
+        try {
+            const response = await deleteTourById(id);
+            setTours(tours.filter((tour) => { return tour.id != response.id }));
+        }
+        catch (err) {
+            err instanceof Error
+                ? setDeleteError(err.message)
+                : setDeleteError("Se ha producido un error al borrar el tour " + id);
+        }
+        finally {
+            setIsLoadingDelete(false);
+        }
+    }
+
     useEffect(() => { handleLoadTours(0, 10) }, []);
     return (
         <div>
@@ -56,6 +74,8 @@ export default function GestionToursPage() {
 
             <h2 className="ot-panel-subtitle">Lista de tours</h2>
             <PanelSearch placeholder="Busca tours por nombre" />
+
+            {deleteError && <ErrorCard text={deleteError} />}
 
             <div className="ot-tour-list-container">
                 {isLoading ? (
@@ -82,7 +102,9 @@ export default function GestionToursPage() {
                                         <Button as={Link as any} to={`/tour/${tour.id}`}>
                                             Detalle
                                         </Button>
-                                        <Button variant="outline-danger">Eliminar</Button>
+                                        <Button variant="outline-danger" onClick={() => { handleDeleteButton(tour.id) }}>
+                                            Eliminar
+                                        </Button>
                                     </>
                                 }
                             />

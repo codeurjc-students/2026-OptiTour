@@ -31,6 +31,7 @@ import org.springframework.web.server.ResponseStatusException;
 import es.urjc.tfg.optitour.DTO.PointOfInterestCreateDTO;
 import es.urjc.tfg.optitour.DTO.PointOfInterestDTO;
 import es.urjc.tfg.optitour.mapper.PointOfInterestMapper;
+import es.urjc.tfg.optitour.mapper.TourMapper;
 import es.urjc.tfg.optitour.model.Image;
 import es.urjc.tfg.optitour.model.PointOfInterest;
 import es.urjc.tfg.optitour.model.Tour;
@@ -47,6 +48,7 @@ public class PointOfInterestServiceTest {
     PointOfInterestMapper mapperMock;
     List<PointOfInterest> pois;
     List<Tour> tours;
+    TourMapper tourMapperMock;
 
     @BeforeEach
     void setUpmocks() throws SerialException, SQLException { // Given: a POI service with mocked repository and sample
@@ -55,7 +57,8 @@ public class PointOfInterestServiceTest {
         tourRepositoryMock = mock(TourRepository.class);
         mapperMock = mock(PointOfInterestMapper.class);
 
-        service = new PointOfInterestService(repositoryMock, mapperMock, new TourService(tourRepositoryMock));
+        service = new PointOfInterestService(repositoryMock, mapperMock,
+                new TourService(tourRepositoryMock, tourMapperMock));
 
         pois = new ArrayList<PointOfInterest>();
         tours = new ArrayList<Tour>();
