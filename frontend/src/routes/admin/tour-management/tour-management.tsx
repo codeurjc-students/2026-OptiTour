@@ -11,6 +11,7 @@ import ErrorCard from '../../../components/error-card/error-card';
 import { API_BASE_URL } from '../../../service/api-config';
 import './tour-management.css';
 import ActionModal from '../../../components/action-modal/action-modal';
+import FeedbackModal from '../../../components/feedback-modal/feedback-modal';
 
 export function meta() {
     return [
@@ -28,6 +29,8 @@ export default function GestionToursPage() {
     const [deleteError, setDeleteError] = useState<string | null>(null);
     const [showActionModal, setShowActionModal] = useState<boolean>(false);
     const [tourToDelete, setTourToDelete] = useState<TourDTO>();
+    const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState<boolean>(false);
+    const [deleteConfirmModalMessage, setDelteConfirmModalMessage] = useState<string>();
 
     async function handleLoadTours(page: number, size: number) {
         setIsLoading(true);
@@ -54,6 +57,8 @@ export default function GestionToursPage() {
         try {
             const response = await deleteTourById(id);
             setTours(tours.filter((tour) => { return tour.id != response.id }));
+            setShowDeleteConfirmModal(true);
+            setDelteConfirmModalMessage("Se ha eliminado correctamente el tour " + response.name);
         }
         catch (err) {
             err instanceof Error
@@ -75,6 +80,12 @@ export default function GestionToursPage() {
         window.history.replaceState({}, '');
     }
 
+    function handleDeleteConfirmModalClose() {
+        setShowDeleteConfirmModal(false);
+        window.history.replaceState({}, '');
+    }
+
+
     useEffect(() => { handleLoadTours(0, 10) }, []);
     return (
         <>
@@ -87,6 +98,14 @@ export default function GestionToursPage() {
                 actionButtonText={isLoadingDelete ? "Borrando..." : "Sí, borrar"}
                 closeButtonText="No, volver al panel"
                 actionError={deleteError!}
+            />
+
+            <FeedbackModal
+                show={showDeleteConfirmModal}
+                onHide={handleDeleteConfirmModalClose}
+                title={"Se ha eliminado correctamente"}
+                message={deleteConfirmModalMessage}
+                buttonText={"Entendido"}
             />
 
             <div>
