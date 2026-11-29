@@ -38,4 +38,11 @@ public class TourService {
     public Page<Tour> getPagedTours(Pageable pageable) {
         return repository.findAll(pageable);
     }
+
+    public Tour deleteTourById(long id) {
+        Tour deleted = getTourById(id);
+
+        repository.delete(deleted);
+        return deleted;
+    }
 }
