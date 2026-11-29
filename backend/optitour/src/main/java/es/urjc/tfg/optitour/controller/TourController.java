@@ -40,7 +40,7 @@ public class TourController {
     }
 
     @DeleteMapping("/{id}")
-    public TourDTO deleteTou(@PathVariable long id) {
+    public TourDTO deleteTour(@PathVariable long id) {
         return service.deleteTourById(id);
     }
 }

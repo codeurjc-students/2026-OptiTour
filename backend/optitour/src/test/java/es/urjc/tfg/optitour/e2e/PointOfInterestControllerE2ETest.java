@@ -105,7 +105,7 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
 
                 for (int i = 0; i < 3; i++) {
                         Tour newTour = new Tour("Test tour " + i, "Test desc " + i);
-                        newTour.setPois(null);
+                        newTour.setPois(new ArrayList<>());
                         tours.add(newTour);
                 }
 
@@ -132,6 +132,8 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
                         poi.setCreatedAt(sample);
                         pois.add(poi);
                 }
+
+                repository.saveAll(pois);
 
                 for (Tour tour : tours) {
                         tour.setPois(pois);

@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 
 import javax.sql.rowset.serial.SerialBlob;
 
@@ -21,14 +22,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
+
+import io.restassured.http.ContentType;
 
 import es.urjc.tfg.optitour.BaseIntegrationTest;
 import es.urjc.tfg.optitour.DTO.ImageDTO;
 import es.urjc.tfg.optitour.DTO.TourDTO;
 import es.urjc.tfg.optitour.model.Image;
 import es.urjc.tfg.optitour.model.Tour;
+import es.urjc.tfg.optitour.model.User;
 import es.urjc.tfg.optitour.model.PointOfInterest;
+import es.urjc.tfg.optitour.repository.PointOfInterestRepository;
 import es.urjc.tfg.optitour.repository.TourRepository;
+import es.urjc.tfg.optitour.repository.UserRepository;
+import es.urjc.tfg.optitour.security.jwt.LoginRequest;
 import io.restassured.RestAssured;
 import java.util.ArrayList;
 
@@ -36,6 +44,15 @@ import java.util.ArrayList;
 public class TourControllerE2ETest extends BaseIntegrationTest {
         @Autowired
         private TourRepository repository;
+
+        @Autowired
+        private PointOfInterestRepository poiRepository;
+
+        @Autowired
+        private UserRepository userRepository;
+
+        @Autowired
+        private PasswordEncoder passwordEncoder;
 
         @Autowired
         private JdbcTemplate jdbcTemplate;
@@ -54,6 +71,7 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                 RestAssured.useRelaxedHTTPSValidation();
                 jdbcTemplate.execute("TRUNCATE TABLE tour RESTART IDENTITY CASCADE");
                 jdbcTemplate.execute("TRUNCATE TABLE point_of_interest RESTART IDENTITY CASCADE");
+                jdbcTemplate.execute("TRUNCATE TABLE users RESTART IDENTITY CASCADE");
 
                 repository.deleteAll();
 
@@ -69,8 +87,9 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                         Tour tour = new Tour(name, desc);
                         List<PointOfInterest> pois = new ArrayList<>();
                         for (int j = 0; j < 3; j++) {
-                                pois.add(new PointOfInterest("Test POI " + j, "Test desc " + j, "Test city",
-                                                "TestAddress", "TestCoords"));
+                                pois.add(poiRepository.save(
+                                                new PointOfInterest("Test POI " + j, "Test desc " + j, "Test city",
+                                                                "TestAddress", "TestCoords")));
                         }
                         tour.setPois(pois);
 
@@ -81,6 +100,22 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
 
                         repository.save(tour);
                 }
+
+                userRepository.save(new User("admin@optitour.com", passwordEncoder.encode("Admin1234"), "admin",
+                                "111 111 111", false, "USER", "ADMIN"));
+        }
+
+        private String getAdminAuthToken() {
+                LoginRequest credentials = new LoginRequest("admin@optitour.com", "Admin1234");
+
+                return given()
+                                .contentType(ContentType.JSON)
+                                .body(credentials)
+                                .when()
+                                .post("/api/v1/auth/login")
+                                .then()
+                                .statusCode(200)
+                                .extract().cookie("AuthToken");
         }
 
         private long getFirstId() {
@@ -150,5 +185,39 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
         void tearDown() {
                 jdbcTemplate.execute("TRUNCATE TABLE tour RESTART IDENTITY CASCADE");
                 jdbcTemplate.execute("TRUNCATE TABLE point_of_interest RESTART IDENTITY CASCADE");
+        }
+
+        @Test
+        @DisplayName("deleteTour endpoint should delete the correct tour and return the correct tour object")
+        public void deleteTourE2ETest() {
+                String adminToken = getAdminAuthToken();
+                long firstId = getFirstId();
+
+                Tour deleted = repository.findById(firstId).get();
+
+                TourDTO result = given()
+                                .cookie("AuthToken", adminToken)
+                                .when()
+                                .delete("/api/v1/tour/" + firstId)
+                                .then()
+                                .statusCode(200)
+                                .extract().as(TourDTO.class);
+
+                assertNotNull(result);
+                assertEquals(deleted.getName(), result.name());
+                assertEquals(deleted.getDescription(), result.description());
+
+                Optional<Tour> op = repository.findById(firstId);
+                assertTrue(op.isEmpty());
+        }
+
+        @Test
+        @DisplayName("deleteTour with no auth should return 403 status code")
+        public void deleteTourNoAuthE2ETest() {
+                given()
+                                .when()
+                                .delete("/api/v1/delete/" + 1) // As we are not authenticated, we can use any tour id
+                                .then()
+                                .statusCode(403);
         }
 }
