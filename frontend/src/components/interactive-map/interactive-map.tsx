@@ -1,10 +1,11 @@
-import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap } from 'react-leaflet';
 import L from 'leaflet';
 import markerIcon2x from 'leaflet/dist/images/marker-icon-2x.png';
 import markerIcon from 'leaflet/dist/images/marker-icon.png';
 import markerShadow from 'leaflet/dist/images/marker-shadow.png';
 import type { PointOfInterestDTO } from '../../dto/point-of-interest-dto';
 import './interactive-map.css';
+import { useEffect } from 'react';
 
 delete (L.Icon.Default.prototype as unknown as { _getIconUrl?: unknown })._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -16,6 +17,39 @@ L.Icon.Default.mergeOptions({
 interface InteractiveMapProps {
     className?: string;
     pois?: PointOfInterestDTO[];
+}
+
+function getCoordsTuple(coords: string): [number, number] {
+    const [lat, long] = coords.split(',').map(Number);
+    return [lat, long];
+}
+
+// This is an auxiliary private component, that will control
+// map adjustments when adding new markers to the interactive map,
+// so the urser don't need to navigate manually througth the map to get
+// the marked point of interests
+function MapCameraController({ pois }: InteractiveMapProps) {
+    const map = useMap();
+    useEffect(() => {
+        if (!pois || pois.length === 0)
+            map.flyTo([20, 0], 2);
+        else if (pois.length === 1) {
+            const coordsTuple = getCoordsTuple(pois[0].coords);
+            map.flyTo(coordsTuple, 14);
+        }
+        else {
+            let coordsList: [number, number][] = [];
+
+            pois!.forEach((poi) => {
+                coordsList.push(getCoordsTuple(poi.coords));
+            });
+
+            const bounds = L.latLngBounds(coordsList);
+            map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
+        }
+    }, [pois, map]);
+
+    return null;
 }
 
 export default function InteractiveMap({ className = '', pois }: InteractiveMapProps) {
@@ -47,18 +81,19 @@ export default function InteractiveMap({ className = '', pois }: InteractiveMapP
         });
     }
 
-    const defaultCenter: [number, number] = [40.4168, -3.7038];
+    const defaultCenter: [number, number] = [20, 0];
 
     return (
         <div className={`ot-map ${className}`}>
-            <MapContainer center={defaultCenter} zoom={13} className="ot-map__frame">
+            <MapContainer center={defaultCenter} zoom={2} className="ot-map__frame">
+                <MapCameraController pois={pois} />
                 <TileLayer
                     attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
                     url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
                 />
 
                 {pois?.map((poi, index) => {
-                    const [lat, lon] = poi.coords.split(',').map(Number);
+                    const [lat, lon] = getCoordsTuple(poi.coords);
                     if (isNaN(lat) || isNaN(lon)) return null;
 
                     return (
