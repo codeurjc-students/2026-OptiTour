@@ -425,7 +425,7 @@ public class PointOfInterestServiceClientE2ETest {
 
         WebElement errorCard = wait.until(visibilityOfElementLocated(By.className("ot-error-card")));
         assertEquals(
-                "Ya exisite un punto de interés con este nombre. Prueba con otro punto de interés e inténtalo de nuevo",
+                "Ya exisite un punto de interés con este nombre. Prueba con otro nombre e inténtalo de nuevo",
                 errorCard.getText());
     }
 
@@ -491,7 +491,7 @@ public class PointOfInterestServiceClientE2ETest {
 
         WebElement errorCard = wait.until(visibilityOfElementLocated(By.className("ot-error-card")));
         assertEquals(
-                "Ya exisite un punto de interés con este nombre. Prueba con otro punto de interés e inténtalo de nuevo",
+                "Ya exisite un punto de interés con este nombre. Prueba con otro nombre e inténtalo de nuevo",
                 errorCard.getText());
     }
 }

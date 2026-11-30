@@ -187,7 +187,7 @@ public class PointOfInterestServiceTest {
         });
 
         assertEquals(
-                "400 BAD_REQUEST \"Ya exisite un punto de interés con este nombre. Prueba con otro punto de interés e inténtalo de nuevo\"",
+                "400 BAD_REQUEST \"Ya exisite un punto de interés con este nombre. Prueba con otro nombre e inténtalo de nuevo\"",
                 e.getMessage());
     }
 
@@ -263,7 +263,7 @@ public class PointOfInterestServiceTest {
         });
 
         assertEquals(
-                "400 BAD_REQUEST \"Ya exisite un punto de interés con este nombre. Prueba con otro punto de interés e inténtalo de nuevo\"",
+                "400 BAD_REQUEST \"Ya exisite un punto de interés con este nombre. Prueba con otro nombre e inténtalo de nuevo\"",
                 e.getMessage());
     }
 

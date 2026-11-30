@@ -66,7 +66,7 @@ public class TourService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "Ya exisite un tour con este nombre. Prueba con otro nombre e inténtalo de nuevo.");
 
-        // Tour constructor acceptsa PointOfInterest list. We need to convert pois from
+        // Tour constructor accepts a PointOfInterest list. We need to convert pois from
         // dto to saved
         // data in database, so we can register the relationship in database
         List<PointOfInterest> auxPois = new ArrayList<>();
