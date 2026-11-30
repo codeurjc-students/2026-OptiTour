@@ -16,6 +16,7 @@ import { API_BASE_URL } from '../../service/api-config';
 import Navbar from '../../components/navbar/navbar';
 import Footer from '../../components/footer/footer';
 import useDocumentTitle from '../../hooks/use-document-title';
+import InteractiveMap from '../../components/interactive-map/interactive-map';
 
 export function meta() {
     return [
@@ -114,7 +115,7 @@ export default function TourDetailPage() {
                         </dl>
 
                         <h2 className="ot-tour-detail__poi-heading">
-                            Lista de puntos de interés (ordenados en orden de visita)
+                            LISTA DE PUNTOS DE INTERÉS (ordenados en orden de visita)
                         </h2>
 
                         <div className="ot-tour-detail__poi-list">
@@ -131,6 +132,14 @@ export default function TourDetailPage() {
                                 />
                             ))}
                         </div>
+
+                        {tour?.pois && tour.pois.length > 0 && (
+
+                            <div className="mt-4" style={{ height: '400px', width: '100%', overflow: 'hidden', borderRadius: '12px' }}>
+                                <dt><h2 className="ot-tour-detail__poi-heading">MAPA</h2></dt>
+                                <InteractiveMap pois={tour.pois} />
+                            </div>
+                        )}
                     </Col>
 
                     {loggedUser ? (
