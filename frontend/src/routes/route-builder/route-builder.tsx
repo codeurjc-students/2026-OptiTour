@@ -65,12 +65,10 @@ export default function RouteBuilderPage() {
 
     function handleAddPoi(poi: PointOfInterestDTO) {
         setSelectedPois([...selectedPois, poi]);
-        console.log(selectedPois);
     }
 
     function handleRemovePoi(poi: PointOfInterestDTO) {
         setSelectedPois(selectedPois.filter((listPoi) => { return listPoi != poi }));
-        console.log(selectedPois);
     }
 
     useEffect(() => { handleLoadPois(0, 5) }, []);

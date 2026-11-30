@@ -110,7 +110,8 @@ public class TourServiceTest {
 		Tour deleted = tours.get(0);
 		when(repositoryMock.findById(0)).thenReturn(Optional.of(deleted));
 		when(mapperMock.toDTO(deleted)).thenReturn(
-				new TourDTO(deleted.getId(), deleted.getName(), deleted.getDescription(), List.of(), List.of()));
+				new TourDTO(deleted.getId(), deleted.getName(), deleted.getDescription(), true, 0.0, List.of(),
+						List.of()));
 
 		TourDTO result = service.deleteTourById(0);
 

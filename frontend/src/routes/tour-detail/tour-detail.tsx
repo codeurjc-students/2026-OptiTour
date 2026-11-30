@@ -27,7 +27,7 @@ const base_url = API_BASE_URL;
 
 const publicGroups = ['Grupo 1', 'Grupo 2'];
 
-function TourDetailPage() {
+export default function TourDetailPage() {
 
     const [tour, setTour] = useState<TourDTO>();
     const [loading, setLoading] = useState<boolean>(false);
@@ -109,7 +109,7 @@ function TourDetailPage() {
                             </div>
                             <div className="ot-tour-detail__data-row">
                                 <dt>Precio</dt>
-                                <dd>Precio del tour (si procede)</dd>
+                                {tour?.price === 0 ? "Tour gratuito" : <dd>{tour?.price} €</dd>}
                             </div>
                         </dl>
 
@@ -129,8 +129,6 @@ function TourDetailPage() {
                                         ? `${base_url}/image/${poi.images[0].id}`
                                         : undefined}
                                 />
-
-
                             ))}
                         </div>
                     </Col>
@@ -174,5 +172,3 @@ function TourDetailPage() {
         </>
     );
 }
-
-export default TourDetailPage;
