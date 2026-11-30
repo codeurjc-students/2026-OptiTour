@@ -1,5 +1,7 @@
 package es.urjc.tfg.optitour.service;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -8,19 +10,24 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import es.urjc.tfg.optitour.DTO.TourCreateDTO;
 import es.urjc.tfg.optitour.DTO.TourDTO;
 import es.urjc.tfg.optitour.mapper.TourMapper;
+import es.urjc.tfg.optitour.model.PointOfInterest;
 import es.urjc.tfg.optitour.model.Tour;
+import es.urjc.tfg.optitour.repository.PointOfInterestRepository;
 import es.urjc.tfg.optitour.repository.TourRepository;
 
 @Service
 public class TourService {
     private final TourRepository repository;
+    private final PointOfInterestRepository poiRepository;
     private final TourMapper mapper;
 
-    public TourService(TourRepository repository, TourMapper mapper) {
+    public TourService(TourRepository repository, TourMapper mapper, PointOfInterestRepository poiRepository) {
         this.repository = repository;
         this.mapper = mapper;
+        this.poiRepository = poiRepository;
     }
 
     public void saveTour(Tour tour) {
@@ -48,5 +55,42 @@ public class TourService {
         TourDTO dto = mapper.toDTO(deleted);
         repository.delete(deleted);
         return dto;
+    }
+
+    public boolean validateRepeatedName(String name) {
+        return repository.findByName(name).isEmpty();
+    }
+
+    public Tour createTour(TourCreateDTO newTour) {
+        if (!validateRepeatedName(newTour.name()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Ya exisite un tour con este nombre. Prueba con otro nombre e inténtalo de nuevo.");
+
+        // Tour constructor acceptsa PointOfInterest list. We need to convert pois from
+        // dto to saved
+        // data in database, so we can register the relationship in database
+        List<PointOfInterest> auxPois = new ArrayList<>();
+        for (long id : newTour.selectedPois().idList()) {
+            Optional<PointOfInterest> op = poiRepository.findById(id);
+
+            if (op.isEmpty())
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "No existe ningún punto de interés con el ID " + id + ".");
+
+            PointOfInterest selectedPoi = op.get();
+            auxPois.add(selectedPoi);
+        }
+
+        Tour createdTour = new Tour(newTour.name(), newTour.description(), auxPois, newTour.price(),
+                true);
+
+        // We also need to add createdTour to each related poi.
+        for (PointOfInterest poi : auxPois) {
+            poi.getTours().add(createdTour);
+            poiRepository.save(poi);
+        }
+
+        repository.save(createdTour);
+        return createdTour;
     }
 }

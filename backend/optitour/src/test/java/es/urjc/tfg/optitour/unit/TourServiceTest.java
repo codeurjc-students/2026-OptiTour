@@ -18,6 +18,7 @@ import es.urjc.tfg.optitour.DTO.TourDTO;
 import es.urjc.tfg.optitour.mapper.TourMapper;
 import es.urjc.tfg.optitour.model.PointOfInterest;
 import es.urjc.tfg.optitour.model.Tour;
+import es.urjc.tfg.optitour.repository.PointOfInterestRepository;
 import es.urjc.tfg.optitour.repository.TourRepository;
 import es.urjc.tfg.optitour.service.TourService;
 import java.util.Optional;
@@ -31,16 +32,18 @@ public class TourServiceTest {
 	TourService service;
 	List<Tour> tours;
 	TourMapper mapperMock;
+	PointOfInterestRepository poiRepositoryMock;
 
 	// Given: We have a mocked database with 3 tours
 	@BeforeEach
 	void setUpMocks() {
 		// We create a mock for the database repository, using the mockito library
 		repositoryMock = mock(TourRepository.class);
+		poiRepositoryMock = mock(PointOfInterestRepository.class);
 		mapperMock = mock(TourMapper.class);
 
 		// Now, we can create a testService whitch database is the mock we created
-		service = new TourService(repositoryMock, mapperMock);
+		service = new TourService(repositoryMock, mapperMock, poiRepositoryMock);
 
 		// We create an example list
 		tours = new ArrayList<Tour>();

@@ -44,8 +44,8 @@ public class PointOfInterestServiceTest {
 
     PointOfInterestRepository repositoryMock;
     TourRepository tourRepositoryMock;
-    PointOfInterestService service;
     PointOfInterestMapper mapperMock;
+    PointOfInterestService service;
     List<PointOfInterest> pois;
     List<Tour> tours;
     TourMapper tourMapperMock;
@@ -58,7 +58,7 @@ public class PointOfInterestServiceTest {
         mapperMock = mock(PointOfInterestMapper.class);
 
         service = new PointOfInterestService(repositoryMock, mapperMock,
-                new TourService(tourRepositoryMock, tourMapperMock));
+                new TourService(tourRepositoryMock, tourMapperMock, repositoryMock));
 
         pois = new ArrayList<PointOfInterest>();
         tours = new ArrayList<Tour>();
