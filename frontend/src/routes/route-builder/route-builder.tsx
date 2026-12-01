@@ -101,7 +101,18 @@ export default function RouteBuilderPage() {
             });
 
             await uploadTourImages(imagesToUpload, response.id);
-            navigate("/admin/tours");
+
+            navigate("/admin/tours", {
+                state: {
+                    showModal: true,
+                    modalTitle: "Tour creado",
+                    modalMessage: `Se ha creado el siguiente tour:\n ${response.name}\n ¿Quieres ver su detalle?`,
+                    navButton: true,
+                    navButtonText: "Sí, ver detalle",
+                    navUrl: `/tour/${response.id}`,
+                    buttonText: "No, volver al panel",
+                }
+            });
         }
         catch (err) {
             err instanceof Error
@@ -133,11 +144,11 @@ export default function RouteBuilderPage() {
     return (
         <Container fluid className="ot-route-builder">
             <Row className="g-3">
-                <Col lg={8} className="ot-route-builder__map-col">
+                <Col lg={8} className="order-2 order-lg-1 ot-route-builder__map-col">
                     <InteractiveMap pois={selectedPois} />
                 </Col>
 
-                <Col lg={4}>
+                <Col lg={4} className="order-1 order-lg-2">
                     <aside className="ot-route-builder__panel">
                         <div className={`ot-route-builder__form-card${showForm ? '' : ' d-none'}`}>
                             <h2 className="ot-panel-subtitle">Completa los detalles del tour</h2>

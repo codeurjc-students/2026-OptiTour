@@ -156,3 +156,32 @@
     border-color: var(--ot-primary-dark);
     color: #fff;
 }
+
+@media (max-width: 991.98px) {
+    .ot-route-builder {
+        height: auto;
+        min-height: calc(100vh - 56px);
+        overflow: visible;
+    }
+
+    .ot-route-builder>.row {
+        height: auto;
+    }
+
+    .ot-route-builder>.row>.col-lg-4,
+    .ot-route-builder__map-col {
+        height: auto;
+        min-height: 0;
+    }
+
+    .ot-route-builder__panel {
+        height: auto;
+        min-height: 0;
+    }
+
+    .ot-route-builder__map-col>* {
+        height: 45vh;
+        min-height: 320px;
+        max-height: 480px;
+    }
+}

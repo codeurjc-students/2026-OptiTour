@@ -1,5 +1,5 @@
 import { Button } from 'react-bootstrap';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import PanelSearch from '../../../components/panel-search/panel-search';
 import ListItem from '../../../components/list-item/list-item';
 import PaginationBar from '../../../components/pagination-bar/pagination-bar';
@@ -20,6 +20,7 @@ export function meta() {
 }
 
 export default function GestionToursPage() {
+    const location = useLocation();
     const [tours, setTours] = useState<TourDTO[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
@@ -29,8 +30,13 @@ export default function GestionToursPage() {
     const [deleteError, setDeleteError] = useState<string | null>(null);
     const [showActionModal, setShowActionModal] = useState<boolean>(false);
     const [tourToDelete, setTourToDelete] = useState<TourDTO>();
-    const [showDeleteConfirmModal, setShowDeleteConfirmModal] = useState<boolean>(false);
-    const [deleteConfirmModalMessage, setDelteConfirmModalMessage] = useState<string>();
+    const [showFeedbackModal, setShowFeedbackModal] = useState<boolean>(location.state?.showModal);
+    const [feedbackModalMessage, setFeedbackModalMessage] = useState<string>(location.state?.modalMessage);
+    const [feedbackModalTitle, setFeedbackModalTitle] = useState<string>(location.state?.modalTitle);
+    const [modalButtonText, setModalButtonText] = useState<string>(location.state?.buttonText);
+    const [feedbackModalNavButton, setFeedbackModalNavButton] = useState<boolean>(location.state?.navButton);
+    const [feedbackModalNavButtonText, setFeedbackModalNavButtonText] = useState<string>(location.state?.navButtonText);
+    const [feedbackModalNavUrl, setFeedbackModalNavUrl] = useState<string>(location.state?.navUrl);
 
     async function handleLoadTours(page: number, size: number) {
         setIsLoading(true);
@@ -57,8 +63,25 @@ export default function GestionToursPage() {
         try {
             const response = await deleteTourById(id);
             setTours(tours.filter((tour) => { return tour.id != response.id }));
-            setShowDeleteConfirmModal(true);
-            setDelteConfirmModalMessage("Se ha eliminado correctamente el tour " + response.name);
+            setShowFeedbackModal(true);
+            setFeedbackModalMessage("Se ha eliminado correctamente el tour " + response.name);
+            setFeedbackModalTitle("Se ha eliminado correctamente");
+            setModalButtonText("Entendido");
+            setFeedbackModalNavButton(false);
+            setFeedbackModalNavButtonText("Sí, ver detalle");
+            setFeedbackModalNavUrl(`/tour/${id}`);
+
+            // If tour list is empty after deletion, screen will be empty.
+            // If admin deletes the last tour in the page, we go to the last page
+            if (tours.length === 1) {
+                const newCurrentPage = currentPage - 1;
+                setCurrentPage(newCurrentPage);
+
+                const newTotalPages = totalPages - 1;
+                setTotalPages(newTotalPages);
+
+                handleLoadTours(currentPage - 1, 10);
+            }
         }
         catch (err) {
             err instanceof Error
@@ -80,8 +103,8 @@ export default function GestionToursPage() {
         window.history.replaceState({}, '');
     }
 
-    function handleDeleteConfirmModalClose() {
-        setShowDeleteConfirmModal(false);
+    function handleFeedbackModalClose() {
+        setShowFeedbackModal(false);
         window.history.replaceState({}, '');
     }
 
@@ -101,11 +124,14 @@ export default function GestionToursPage() {
             />
 
             <FeedbackModal
-                show={showDeleteConfirmModal}
-                onHide={handleDeleteConfirmModalClose}
-                title={"Se ha eliminado correctamente"}
-                message={deleteConfirmModalMessage}
-                buttonText={"Entendido"}
+                show={showFeedbackModal}
+                onHide={handleFeedbackModalClose}
+                title={feedbackModalTitle}
+                message={feedbackModalMessage}
+                buttonText={modalButtonText}
+                navButton={feedbackModalNavButton}
+                navButtonText={feedbackModalNavButtonText}
+                navUrl={feedbackModalNavUrl}
             />
 
             <div>
