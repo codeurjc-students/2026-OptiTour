@@ -14,9 +14,12 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { routeSchema } from '../../schemas/route-schema';
 import type z from 'zod';
+import { createTour, uploadTourImages } from '../../service/tour-service';
+import { useNavigate } from 'react-router-dom';
+import ImageUploadField from '../../components/image-upload-field/image-upload-field';
 
-type RouteFormInput = z.input<typeof routeSchema>;
-type RouteFormData = z.output<typeof routeSchema>;
+type CreateTourInput = z.input<typeof routeSchema>;
+type CreateTourData = z.output<typeof routeSchema>;
 
 export function meta() {
     return [
@@ -52,13 +55,21 @@ export default function RouteBuilderPage() {
     const [currentPage, setCurrentPage] = useState<number>(0);
     const [selectedPois, setSelectedPois] = useState<PointOfInterestDTO[]>([]);
     const [showForm, setShowForm] = useState<boolean>(false);
+    const [isSubmitLoading, setIsSubmitLoading] = useState<boolean>(false);
+    const [submitError, setSubmitError] = useState<string | null>(null);
+
+    const navigate = useNavigate();
+
     const {
         register,
+        handleSubmit: handleFormSubmit,
+        setValue,
         formState: { errors },
-    } = useForm<RouteFormInput, undefined, RouteFormData>({
+    } = useForm<CreateTourInput, undefined, CreateTourData>({
         resolver: zodResolver(routeSchema),
         mode: "onChange"
     });
+    const imagesRegistration = register("images");
 
     async function handleLoadPois(page: number, size: number) {
         setIsLoading(true);
@@ -78,12 +89,43 @@ export default function RouteBuilderPage() {
         }
     }
 
+    async function handleCreateTour(data: CreateTourData) {
+        setIsSubmitLoading(true);
+        try {
+            const imagesToUpload = data.images ? Array.from(data.images) : [];
+            const response = await createTour({
+                name: data.name,
+                description: data.description,
+                price: data.price,
+                selectedPois: { idList: selectedPois.map((poi) => poi.id) }
+            });
+
+            await uploadTourImages(imagesToUpload, response.id);
+            navigate("/admin/tours");
+        }
+        catch (err) {
+            err instanceof Error
+                ? setSubmitError(err.message)
+                : setSubmitError("Se ha producido un error al crear el tour.")
+        }
+        finally {
+            setIsSubmitLoading(false);
+        }
+    }
+
     function handleAddPoi(poi: PointOfInterestDTO) {
         setSelectedPois([...selectedPois, poi]);
     }
 
     function handleRemovePoi(poi: PointOfInterestDTO) {
         setSelectedPois(selectedPois.filter((listPoi) => { return listPoi != poi }));
+    }
+
+    function handleImagesChange(images: File[]) {
+        setValue("images", images.length > 0 ? images : undefined, {
+            shouldDirty: true,
+            shouldValidate: true
+        });
     }
 
     useEffect(() => { handleLoadPois(0, 5) }, []);
@@ -97,76 +139,77 @@ export default function RouteBuilderPage() {
 
                 <Col lg={4}>
                     <aside className="ot-route-builder__panel">
-                        {showForm ? (
-                            <div className="ot-route-builder__form-card">
-                                <h2 className="ot-panel-subtitle">Completa los detalles del tour</h2>
-                                <Form
-                                    noValidate
-                                    className="ot-route-builder__form"
-                                    onSubmit={(event) => event.preventDefault()}
-                                >
-                                    <Form.Group className="ot-route-builder__form-field" controlId="routeName">
-                                        <Form.Label>Nombre</Form.Label>
-                                        <Form.Control
-                                            type="text"
-                                            placeholder="Introduce el nombre del tour"
-                                            isInvalid={!!errors.name}
-                                            {...register("name")}
-                                        />
-                                        <Form.Control.Feedback type="invalid">
-                                            {errors.name?.message}
-                                        </Form.Control.Feedback>
-                                    </Form.Group>
+                        <div className={`ot-route-builder__form-card${showForm ? '' : ' d-none'}`}>
+                            <h2 className="ot-panel-subtitle">Completa los detalles del tour</h2>
+                            <Form
+                                noValidate
+                                className="ot-route-builder__form"
+                                onSubmit={handleFormSubmit(handleCreateTour)}
+                            >
+                                <Form.Group className="ot-route-builder__form-field" controlId="routeName">
+                                    <Form.Label>Nombre</Form.Label>
+                                    <Form.Control
+                                        type="text"
+                                        placeholder="Introduce el nombre del tour"
+                                        isInvalid={!!errors.name}
+                                        {...register("name")}
+                                    />
+                                    <Form.Control.Feedback type="invalid">
+                                        {errors.name?.message}
+                                    </Form.Control.Feedback>
+                                </Form.Group>
 
-                                    <Form.Group className="ot-route-builder__form-field" controlId="routeDescription">
-                                        <Form.Label>Descripción</Form.Label>
-                                        <Form.Control
-                                            as="textarea"
-                                            rows={4}
-                                            placeholder="Describe brevemente el tour"
-                                            isInvalid={!!errors.description}
-                                            {...register("description")}
-                                        />
-                                        <Form.Control.Feedback type="invalid">
-                                            {errors.description?.message}
-                                        </Form.Control.Feedback>
-                                    </Form.Group>
+                                <Form.Group className="ot-route-builder__form-field" controlId="routeDescription">
+                                    <Form.Label>Descripción</Form.Label>
+                                    <Form.Control
+                                        as="textarea"
+                                        rows={4}
+                                        placeholder="Describe brevemente el tour"
+                                        isInvalid={!!errors.description}
+                                        {...register("description")}
+                                    />
+                                    <Form.Control.Feedback type="invalid">
+                                        {errors.description?.message}
+                                    </Form.Control.Feedback>
+                                </Form.Group>
 
-                                    <Form.Group className="ot-route-builder__form-field" controlId="routeImages">
-                                        <Form.Label>Imágenes</Form.Label>
-                                        <Button
-                                            variant="outline-dark"
-                                            className="ot-route-builder__upload-btn"
-                                            as="label"
-                                            htmlFor="upload-route-images"
-                                        >
-                                            Subir imágenes
-                                        </Button>
-                                        <input
-                                            {...register("images")}
-                                            type="file"
-                                            className="d-none"
-                                            id="upload-route-images"
-                                            accept=".png, .jpg, .webp"
-                                            multiple
-                                        />
-                                        <Form.Control.Feedback type="invalid" className="d-block">
-                                            {errors.images?.message}
-                                        </Form.Control.Feedback>
-                                    </Form.Group>
+                                <Form.Group className="ot-route-builder__form-field" controlId="routePrice">
+                                    <Form.Label>Precio (€)</Form.Label>
+                                    <Form.Control
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="0.00"
+                                        isInvalid={!!errors.price}
+                                        {...register("price")}
+                                    />
+                                    <Form.Control.Feedback type="invalid">
+                                        {errors.price?.message}
+                                    </Form.Control.Feedback>
+                                </Form.Group>
 
-                                    <div className="ot-route-builder__form-actions">
-                                        <Button type="button" className="ot-route-builder__back-btn" onClick={() => { setShowForm(false) }}>
-                                            <i className="bi bi-arrow-left me-2" aria-hidden="true" />
-                                            Volver
-                                        </Button>
-                                        <Button type="button" className="ot-route-builder__form-submit">
-                                            Crear tour
-                                        </Button>
-                                    </div>
-                                </Form>
-                            </div>
-                        ) : (
+                                <ImageUploadField
+                                    inputId="upload-route-images"
+                                    inputRegistration={imagesRegistration}
+                                    onImagesChange={handleImagesChange}
+                                    errorMessage={typeof errors.images?.message === "string" ? errors.images.message : undefined}
+                                    className="ot-route-builder__form-field"
+                                />
+
+                                {submitError && <ErrorCard text={submitError} />}
+
+                                <div className="ot-route-builder__form-actions">
+                                    <Button type="button" className="ot-route-builder__back-btn" onClick={() => { setShowForm(false) }}>
+                                        <i className="bi bi-arrow-left me-2" aria-hidden="true" />
+                                        Volver
+                                    </Button>
+                                    <Button type="submit" className="ot-route-builder__form-submit" disabled={isSubmitLoading}>
+                                        {isSubmitLoading ? "Creando tour..." : "Crear tour"}
+                                    </Button>
+                                </div>
+                            </Form>
+                        </div>
+                        {!showForm && (
                             <>
                                 <h2 className="ot-panel-subtitle">¿Qué quieres visitar?</h2>
                                 <PanelSearch placeholder="Busca puntos de interés" />

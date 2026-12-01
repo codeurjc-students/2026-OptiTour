@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import es.urjc.tfg.optitour.DTO.TourDTO;
 import es.urjc.tfg.optitour.mapper.TourMapper;
+import es.urjc.tfg.optitour.model.Image;
 import es.urjc.tfg.optitour.model.PointOfInterest;
 import es.urjc.tfg.optitour.model.Tour;
 import es.urjc.tfg.optitour.repository.PointOfInterestRepository;
@@ -26,6 +27,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class TourServiceTest {
 	TourRepository repositoryMock;
@@ -132,5 +134,21 @@ public class TourServiceTest {
 		});
 
 		assertEquals("404 NOT_FOUND \"No existe ningún tour con el ID 1000.\"", e.getMessage());
+	}
+
+	@Test
+	@DisplayName("addImagesToTour should associate images and save the tour")
+	void addImagesToTourTest() {
+		Tour targetTour = tours.get(0);
+		Image image = new Image();
+		when(repositoryMock.findById(targetTour.getId())).thenReturn(Optional.of(targetTour));
+		when(repositoryMock.save(targetTour)).thenReturn(targetTour);
+
+		List<Image> result = service.addImagesToTour(targetTour.getId(), List.of(image));
+
+		assertEquals(List.of(image), result);
+		assertEquals(targetTour, image.getTour());
+		assertTrue(targetTour.getImages().contains(image));
+		verify(repositoryMock).save(targetTour);
 	}
 }

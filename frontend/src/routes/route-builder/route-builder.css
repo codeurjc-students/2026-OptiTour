@@ -1,6 +1,6 @@
 .ot-route-builder {
     height: calc(100vh - 56px);
-    padding: 1rem;
+    padding: 0.5rem 1rem 1rem;
     overflow: hidden;
 }
 
@@ -77,6 +77,7 @@
     flex-direction: column;
     flex: 1;
     min-height: 0;
+    overflow-y: auto;
     gap: 0.75rem;
     background: #fff;
     border-radius: 12px;
@@ -87,9 +88,13 @@
 .ot-route-builder__form {
     display: flex;
     flex-direction: column;
-    flex: 1;
-    min-height: 0;
+    flex: 1 0 auto;
     gap: 1rem;
+}
+
+.ot-route-builder__form .ot-image-upload-field__image-slot {
+    width: 110px;
+    height: 110px;
 }
 
 .ot-route-builder__form-field label {
@@ -101,20 +106,12 @@
     resize: vertical;
 }
 
-.ot-route-builder__upload-btn {
-    display: block;
-    width: fit-content;
-    margin-top: 1rem;
-    border-radius: var(--ot-radius-pill);
-    font-weight: 700;
-    font-size: 0.85rem;
-    padding: 0.45rem 1.1rem;
-}
-
 .ot-route-builder__form-actions {
     display: flex;
     justify-content: flex-end;
     gap: 0.75rem;
+    margin-top: auto;
+    flex-shrink: 0;
 }
 
 .ot-route-builder__form-submit {

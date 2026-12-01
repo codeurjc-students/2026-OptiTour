@@ -84,6 +84,7 @@ public class SecurityConfiguration {
                         // It will allow users to create tours when prvate tours are implemented in
                         // Phase 4
                         .requestMatchers(HttpMethod.POST, "/tour/").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/tour/*/image").hasRole("ADMIN")
 
                         // PUBLIC ENDPOINTS
                         .requestMatchers(HttpMethod.POST, "/auth/logout").permitAll()

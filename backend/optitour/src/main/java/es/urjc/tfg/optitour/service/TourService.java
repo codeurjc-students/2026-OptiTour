@@ -13,6 +13,7 @@ import org.springframework.web.server.ResponseStatusException;
 import es.urjc.tfg.optitour.DTO.TourCreateDTO;
 import es.urjc.tfg.optitour.DTO.TourDTO;
 import es.urjc.tfg.optitour.mapper.TourMapper;
+import es.urjc.tfg.optitour.model.Image;
 import es.urjc.tfg.optitour.model.PointOfInterest;
 import es.urjc.tfg.optitour.model.Tour;
 import es.urjc.tfg.optitour.repository.PointOfInterestRepository;
@@ -102,5 +103,16 @@ public class TourService {
 
         repository.save(createdTour);
         return createdTour;
+    }
+
+    public List<Image> addImagesToTour(long id, List<Image> images) {
+        Tour targetTour = getTourById(id);
+        for (Image image : images) {
+            image.setTour(targetTour);
+        }
+        targetTour.getImages().addAll(images);
+        Tour savedTour = repository.save(targetTour);
+        int firstNewImageIndex = savedTour.getImages().size() - images.size();
+        return new ArrayList<>(savedTour.getImages().subList(firstNewImageIndex, savedTour.getImages().size()));
     }
 }
