@@ -69,6 +69,8 @@ public class TourService {
         // Tour constructor accepts a PointOfInterest list. We need to convert pois from
         // dto to saved
         // data in database, so we can register the relationship in database
+
+        String city = "";
         List<PointOfInterest> auxPois = new ArrayList<>();
         for (long id : newTour.selectedPois().idList()) {
             Optional<PointOfInterest> op = poiRepository.findById(id);
@@ -78,6 +80,14 @@ public class TourService {
                         "No existe ningún punto de interés con el ID " + id + ".");
 
             PointOfInterest selectedPoi = op.get();
+
+            String poiCity = selectedPoi.getCity();
+            if (city.isEmpty())
+                city = poiCity;
+            else if (!city.equals(poiCity))
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "Sólo se pueden seleccionar puntos de interés dentro de una misma ciudad.");
+
             auxPois.add(selectedPoi);
         }
 
