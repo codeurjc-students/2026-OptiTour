@@ -112,6 +112,7 @@ export default function GestionToursPage() {
                 <div className="ot-panel-header">
                     <h1 className="ot-panel-title">Gestión de tours</h1>
                     <Link to="/tour-builder" className="btn ot-panel-action ot-panel-action--inline text-decoration-none">
+                        <i className="bi bi-plus-circle" />
                         Crear tour público
                     </Link>
                 </div>
@@ -141,12 +142,15 @@ export default function GestionToursPage() {
                                     actions={
                                         <>
                                             <Button as={Link as any} to={`/admin/tours/${tour.id}/editar`}>
+                                                <i className="bi bi-pencil me-2" />
                                                 Editar
                                             </Button>
                                             <Button as={Link as any} to={`/tour/${tour.id}`}>
+                                                <i className="bi bi-eye me-2" />
                                                 Ver detalle
                                             </Button>
                                             <Button variant="outline-danger" onClick={() => { handleOpenActionModal(tour) }}>
+                                                <i className="bi bi-trash3 me-2" />
                                                 Eliminar
                                             </Button>
                                         </>

@@ -71,3 +71,91 @@
     display: flex;
     align-items: center;
 }
+
+.ot-route-builder__form-card {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 0.75rem;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    padding: 1rem;
+}
+
+.ot-route-builder__form {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    gap: 1rem;
+}
+
+.ot-route-builder__form-field label {
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.ot-route-builder__form-field textarea {
+    resize: vertical;
+}
+
+.ot-route-builder__upload-btn {
+    display: block;
+    width: fit-content;
+    margin-top: 1rem;
+    border-radius: var(--ot-radius-pill);
+    font-weight: 700;
+    font-size: 0.85rem;
+    padding: 0.45rem 1.1rem;
+}
+
+.ot-route-builder__form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+}
+
+.ot-route-builder__form-submit {
+    background-color: var(--ot-primary);
+    border-color: var(--ot-primary);
+    border-radius: var(--ot-radius-pill);
+    font-weight: 700;
+    padding: 0.55rem 1.5rem;
+}
+
+.ot-route-builder__form-submit:hover {
+    background-color: var(--ot-primary-dark);
+    border-color: var(--ot-primary-dark);
+}
+
+.ot-route-builder__back-btn {
+    background-color: #fff;
+    border: 1px solid #212529;
+    border-radius: var(--ot-radius-pill);
+    color: #212529;
+    font-weight: 700;
+    padding: 0.55rem 1.5rem;
+}
+
+.ot-route-builder__back-btn:hover,
+.ot-route-builder__back-btn:focus {
+    background-color: #212529;
+    border-color: #212529;
+    color: #fff;
+}
+
+.ot-route-builder__panel .btn.ot-route-builder__remove-btn:not(:disabled):not(.disabled) {
+    background-color: var(--ot-primary);
+    border-color: var(--ot-primary);
+    color: #fff;
+}
+
+.ot-route-builder__panel .btn.ot-route-builder__remove-btn:not(:disabled):not(.disabled):hover,
+.ot-route-builder__panel .btn.ot-route-builder__remove-btn:not(:disabled):not(.disabled):focus,
+.ot-route-builder__panel .btn.ot-route-builder__remove-btn:not(:disabled):not(.disabled):active {
+    background-color: var(--ot-primary-dark);
+    border-color: var(--ot-primary-dark);
+    color: #fff;
+}
