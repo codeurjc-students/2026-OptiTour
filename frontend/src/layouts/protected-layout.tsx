@@ -6,8 +6,9 @@ import Footer from "../components/footer/footer";
 // This layout is for protected pages with navbar and footer. 
 // It's only the same layout defined in home.tsx but with the ProtectedRoute wrap component
 export default function protectedLayout() {
+    // Add USER here when private tour creation is supported.
     return (
-        <ProtectedRoute allowedRoles={["USER", "ADMIN"]}>
+        <ProtectedRoute allowedRoles={["ADMIN"]}>
             <Navbar />
             <Outlet />
             <Footer />

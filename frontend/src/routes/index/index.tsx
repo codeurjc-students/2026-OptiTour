@@ -8,8 +8,9 @@ import { getToursByPage } from '../../service/tour-service';
 import { API_BASE_URL } from '../../service/api-config';
 import Spinner from '../../components/spinner/spinner';
 import ErrorCard from '../../components/error-card/error-card';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import FeedbackModal from '../../components/feedback-modal/feedback-modal';
+import { useAuthStore } from '../../store/auth-store';
 
 export function meta() {
   return [
@@ -31,6 +32,8 @@ function Index() {
   const [loadMoreUsed, setLoadMoreUsed] = useState<boolean>(false);
   const [randomUrlImageList, setRandomUrlImageList] = useState<string[]>([]);
   const [showModal, setShowModal] = useState<boolean>(location.state?.showModal);
+
+  const { loggedUser } = useAuthStore()
 
   async function handleGetTours(page: number, size: number, isUseEffect: boolean) {
     try {
@@ -162,17 +165,25 @@ function Index() {
               </h2>
               <p className="ot-index__create-tour-text">
                 Puedes crear un tour de manera colaborativa con tus amigos y familiares
-                para visitar vuestros destinos turísticos soñados en tiempo óptimo.
+                para visitar vuestros destinos turísticos soñados en tiempo óptimo
               </p>
-              <Button
-                as="a"
-                href="/tour-builder"
-                variant="outline-success"
-                className="ot-index__create-tour-button d-inline-flex align-items-center justify-content-center"
-              >
-                Crear un tour privado
-              </Button>
+
+              {loggedUser?.roles.includes("ADMIN") ? (
+                <Button
+                  as={Link as any}
+                  to="/tour-builder"
+                  variant="outline-success"
+                  className="ot-index__create-tour-button d-inline-flex align-items-center justify-content-center"
+                >
+                  Crear un tour público
+                </Button>
+              ) : (
+                <p className="text-muted small fst-italic mt-3">
+                  Próximamente disponible para todos los usuarios registrados. Actualmente solo los administradores pueden publicar tours públicos.
+                </p>
+              )}
             </section>
+
           </>
         }
 
