@@ -29,6 +29,8 @@ import io.restassured.http.ContentType;
 
 import es.urjc.tfg.optitour.BaseIntegrationTest;
 import es.urjc.tfg.optitour.DTO.ImageDTO;
+import es.urjc.tfg.optitour.DTO.PointOfInterestIdListDTO;
+import es.urjc.tfg.optitour.DTO.TourCreateDTO;
 import es.urjc.tfg.optitour.DTO.TourDTO;
 import es.urjc.tfg.optitour.model.Image;
 import es.urjc.tfg.optitour.model.Tour;
@@ -271,6 +273,47 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                 given()
                                 .when()
                                 .delete("/api/v1/delete/" + 1) // As we are not authenticated, we can use any tour id
+                                .then()
+                                .statusCode(403);
+        }
+
+        @Test
+        @DisplayName("createTour with correct data should return the correct tour dto and save it in database")
+        public void createTourE2ETest() {
+                String adminToken = getAdminAuthToken();
+                TourCreateDTO newTour = new TourCreateDTO("New tour", "New tour description", 10.0,
+                                new PointOfInterestIdListDTO(List.of(1L, 2L, 3L)));
+
+                TourDTO result = given()
+                                .cookie("AuthToken", adminToken)
+                                .contentType(ContentType.JSON)
+                                .body(newTour)
+                                .when()
+                                .post("/api/v1/tour/")
+                                .then()
+                                .statusCode(201)
+                                .extract().as(TourDTO.class);
+
+                Optional<Tour> op = repository.findByName("New tour");
+                assertFalse(op.isEmpty());
+
+                Tour saved = op.get();
+                assertEquals(result.name(), saved.getName());
+                assertEquals(result.description(), saved.getDescription());
+                assertEquals(result.price(), saved.getPrice());
+
+                for (int i = 0; i < 3; i++)
+                        assertEquals(newTour.selectedPois().idList().get(i), result.pois().get(i).id());
+        }
+
+        @Test
+        @DisplayName("createTour with no admin auth should return 403 status code")
+        public void createTourNoAuthE2ETest() {
+                given()
+                                .body(new TourCreateDTO("New tour", "New tour description", 10.0,
+                                                new PointOfInterestIdListDTO(List.of(1L, 2L, 3L))))
+                                .when()
+                                .post("/api/v1/tour/")
                                 .then()
                                 .statusCode(403);
         }

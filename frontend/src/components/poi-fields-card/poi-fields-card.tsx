@@ -14,18 +14,28 @@ export type PoiFieldsCard = PoiFieldsCardProps;
 
 export default function PoiFieldsCard({ poi }: PoiFieldsCardProps) {
     const [existingImages, setExistingImages] = useState<ImageDTO[]>([]);
+    const [editedFields, setEditedFields] = useState<Record<string, boolean>>({});
 
     const {
         formState: { errors },
-        getFieldState,
         getValues,
         register,
         setValue,
         trigger,
     } = useFormContext();
+    const nameRegistration = register("name");
+    const descriptionRegistration = register("desc");
+    const cityRegistration = register("city");
+    const addressRegistration = register("address");
+    const latitudeRegistration = register("lat");
+    const longitudeRegistration = register("lng");
     const imagesRegistration = register("images");
     register("existingImages");
     register("deletedImageIds");
+
+    function markFieldEdited(fieldName: string) {
+        setEditedFields((currentFields) => ({ ...currentFields, [fieldName]: true }));
+    }
 
     function handleSelectedImagesChange(images: File[]) {
         setValue("images", images.length > 0 ? images : undefined, {
@@ -69,9 +79,13 @@ export default function PoiFieldsCard({ poi }: PoiFieldsCardProps) {
                 <Form.Label>Nombre del punto de interés</Form.Label>
                 <Form.Control
                     type="text"
-                    {...register("name")}
-                    isInvalid={!!errors.name}
-                    isValid={getFieldState("name").isDirty && !errors.name}
+                    {...nameRegistration}
+                    onChange={(event) => {
+                        void nameRegistration.onChange(event);
+                        markFieldEdited("name");
+                    }}
+                    isInvalid={editedFields.name && !!errors.name}
+                    isValid={editedFields.name && !errors.name}
                     defaultValue={poi?.name}
                 />
                 <Form.Control.Feedback type="invalid">
@@ -94,9 +108,13 @@ export default function PoiFieldsCard({ poi }: PoiFieldsCardProps) {
                 <Form.Control
                     as="textarea"
                     rows={4}
-                    {...register("desc")}
-                    isInvalid={!!errors.desc}
-                    isValid={getFieldState("desc").isDirty && !errors.desc}
+                    {...descriptionRegistration}
+                    onChange={(event) => {
+                        void descriptionRegistration.onChange(event);
+                        markFieldEdited("desc");
+                    }}
+                    isInvalid={editedFields.desc && !!errors.desc}
+                    isValid={editedFields.desc && !errors.desc}
                     defaultValue={poi?.description}
                 />
                 <Form.Control.Feedback type="invalid">
@@ -110,9 +128,13 @@ export default function PoiFieldsCard({ poi }: PoiFieldsCardProps) {
                         <Form.Label>Ciudad</Form.Label>
                         <Form.Control
                             type="text"
-                            {...register("city")}
-                            isInvalid={!!errors.city}
-                            isValid={getFieldState("city").isDirty && !errors.city}
+                            {...cityRegistration}
+                            onChange={(event) => {
+                                void cityRegistration.onChange(event);
+                                markFieldEdited("city");
+                            }}
+                            isInvalid={editedFields.city && !!errors.city}
+                            isValid={editedFields.city && !errors.city}
                             defaultValue={poi?.city}
                         />
                         <Form.Control.Feedback type="invalid">
@@ -125,9 +147,13 @@ export default function PoiFieldsCard({ poi }: PoiFieldsCardProps) {
                         <Form.Label>Dirección</Form.Label>
                         <Form.Control
                             type="text"
-                            {...register("address")}
-                            isInvalid={!!errors.address}
-                            isValid={getFieldState("address").isDirty && !errors.address}
+                            {...addressRegistration}
+                            onChange={(event) => {
+                                void addressRegistration.onChange(event);
+                                markFieldEdited("address");
+                            }}
+                            isInvalid={editedFields.address && !!errors.address}
+                            isValid={editedFields.address && !errors.address}
                             defaultValue={poi?.address}
                         />
                         <Form.Control.Feedback type="invalid">
@@ -144,9 +170,13 @@ export default function PoiFieldsCard({ poi }: PoiFieldsCardProps) {
                         <Form.Control
                             type="text"
                             placeholder="Ej. 40.4168"
-                            {...register("lat")}
-                            isInvalid={!!errors.lat}
-                            isValid={getFieldState("lat").isDirty && !errors.lat}
+                            {...latitudeRegistration}
+                            onChange={(event) => {
+                                void latitudeRegistration.onChange(event);
+                                markFieldEdited("lat");
+                            }}
+                            isInvalid={editedFields.lat && !!errors.lat}
+                            isValid={editedFields.lat && !errors.lat}
                             defaultValue={(poi as any)?.lat ?? poi?.coords?.split(',')[0]}
                         />
                         <Form.Control.Feedback type="invalid">
@@ -160,9 +190,13 @@ export default function PoiFieldsCard({ poi }: PoiFieldsCardProps) {
                         <Form.Control
                             type="text"
                             placeholder="Ej. -3.7038"
-                            {...register("lng")}
-                            isInvalid={!!errors.lng}
-                            isValid={getFieldState("lng").isDirty && !errors.lng}
+                            {...longitudeRegistration}
+                            onChange={(event) => {
+                                void longitudeRegistration.onChange(event);
+                                markFieldEdited("lng");
+                            }}
+                            isInvalid={editedFields.lng && !!errors.lng}
+                            isValid={editedFields.lng && !errors.lng}
                             defaultValue={(poi as any)?.lng ?? poi?.coords?.split(',')[1]}
                         />
                         <Form.Control.Feedback type="invalid">

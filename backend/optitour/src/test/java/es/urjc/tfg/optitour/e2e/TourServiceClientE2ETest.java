@@ -1,5 +1,6 @@
 package es.urjc.tfg.optitour.e2e;
 
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -339,5 +340,51 @@ public class TourServiceClientE2ETest {
 
         WebElement confirmText = wait.until(visibilityOfElementLocated(By.id("confirmMessage")));
         assertEquals("Se ha eliminado correctamente el tour Madrid, España", confirmText.getText());
+    }
+
+    @Test
+    @DisplayName("Checks if tour builder works properly")
+    public void createTourClientE2ETest() {
+        String createdTourName = "New Tour " + System.currentTimeMillis();
+        driver.get("http://localhost:5173/tour-builder");
+        login("admin@optitour.com", "Admin1234");
+
+        wait.until(visibilityOfElementLocated(By.className("ot-route-builder__add-btn")));
+
+        List<WebElement> addPoiButtons = driver
+                .findElements(By.className("ot-route-builder__add-btn"));
+
+        addPoiButtons.get(0).click();
+        addPoiButtons.get(1).click();
+        addPoiButtons.get(2).click();
+
+        WebElement calculateRouteButton = driver.findElement(By.className("ot-route-builder__calc-btn"));
+        calculateRouteButton.click();
+
+        WebElement nameField = wait.until(visibilityOfElementLocated(By.id("routeName")));
+        WebElement descField = driver.findElement(By.id("routeDescription"));
+        WebElement priceField = driver.findElement(By.id("routePrice"));
+        WebElement imageField = driver.findElement(By.id("upload-route-images"));
+        WebElement submitButton = driver.findElement(By.className("ot-route-builder__form-submit"));
+
+        nameField.sendKeys(createdTourName);
+        descField.sendKeys("New tour description");
+        priceField.sendKeys(String.valueOf(10.0));
+
+        String firstImagePath = Path.of("..", "..", "docs", "images", "tour-service-e2e-test.png")
+                .toAbsolutePath().normalize().toString();
+        String secondImagePath = Path.of("..", "..", "docs", "images", "tour-service-client-integration-test.png")
+                .toAbsolutePath().normalize().toString();
+        imageField.sendKeys(firstImagePath + "\n" + secondImagePath);
+        wait.until(driver -> driver.findElements(By.className("ot-image-upload-field__image-slot")).size() == 2);
+
+        wait.until(elementToBeClickable(submitButton)).click();
+        wait.until(urlToBe("http://localhost:5173/admin/tours"));
+
+        WebElement seeDetailButton = wait.until(elementToBeClickable(By.className("ot-modal__nav-btn")));
+        seeDetailButton.click();
+
+        WebElement tourTitle = wait.until(visibilityOfElementLocated(By.className("ot-tour-detail__title")));
+        assertEquals(createdTourName, tourTitle.getText());
     }
 }

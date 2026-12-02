@@ -57,6 +57,7 @@ export default function RouteBuilderPage() {
     const [showForm, setShowForm] = useState<boolean>(false);
     const [isSubmitLoading, setIsSubmitLoading] = useState<boolean>(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
+    const [editedFields, setEditedFields] = useState<Record<string, boolean>>({});
 
     const navigate = useNavigate();
 
@@ -64,12 +65,19 @@ export default function RouteBuilderPage() {
         register,
         handleSubmit: handleFormSubmit,
         setValue,
-        formState: { errors },
+        formState: { errors, isValid },
     } = useForm<CreateTourInput, undefined, CreateTourData>({
         resolver: zodResolver(routeSchema),
         mode: "onChange"
     });
+    const nameRegistration = register("name");
+    const descriptionRegistration = register("description");
+    const priceRegistration = register("price");
     const imagesRegistration = register("images");
+
+    function markFieldEdited(fieldName: string) {
+        setEditedFields((currentFields) => ({ ...currentFields, [fieldName]: true }));
+    }
 
     async function handleLoadPois(page: number, size: number) {
         setIsLoading(true);
@@ -133,7 +141,7 @@ export default function RouteBuilderPage() {
     }
 
     function handleImagesChange(images: File[]) {
-        setValue("images", images.length > 0 ? images : undefined, {
+        setValue("images", images, {
             shouldDirty: true,
             shouldValidate: true
         });
@@ -162,8 +170,13 @@ export default function RouteBuilderPage() {
                                     <Form.Control
                                         type="text"
                                         placeholder="Introduce el nombre del tour"
-                                        isInvalid={!!errors.name}
-                                        {...register("name")}
+                                        isInvalid={editedFields.name && !!errors.name}
+                                        isValid={editedFields.name && !errors.name}
+                                        {...nameRegistration}
+                                        onChange={(event) => {
+                                            void nameRegistration.onChange(event);
+                                            markFieldEdited("name");
+                                        }}
                                     />
                                     <Form.Control.Feedback type="invalid">
                                         {errors.name?.message}
@@ -176,8 +189,13 @@ export default function RouteBuilderPage() {
                                         as="textarea"
                                         rows={4}
                                         placeholder="Describe brevemente el tour"
-                                        isInvalid={!!errors.description}
-                                        {...register("description")}
+                                        isInvalid={editedFields.description && !!errors.description}
+                                        isValid={editedFields.description && !errors.description}
+                                        {...descriptionRegistration}
+                                        onChange={(event) => {
+                                            void descriptionRegistration.onChange(event);
+                                            markFieldEdited("description");
+                                        }}
                                     />
                                     <Form.Control.Feedback type="invalid">
                                         {errors.description?.message}
@@ -191,8 +209,13 @@ export default function RouteBuilderPage() {
                                         min="0"
                                         step="0.01"
                                         placeholder="0.00"
-                                        isInvalid={!!errors.price}
-                                        {...register("price")}
+                                        isInvalid={editedFields.price && !!errors.price}
+                                        isValid={editedFields.price && !errors.price}
+                                        {...priceRegistration}
+                                        onChange={(event) => {
+                                            void priceRegistration.onChange(event);
+                                            markFieldEdited("price");
+                                        }}
                                     />
                                     <Form.Control.Feedback type="invalid">
                                         {errors.price?.message}
@@ -214,7 +237,7 @@ export default function RouteBuilderPage() {
                                         <i className="bi bi-arrow-left me-2" aria-hidden="true" />
                                         Volver
                                     </Button>
-                                    <Button type="submit" className="ot-route-builder__form-submit" disabled={isSubmitLoading}>
+                                    <Button type="submit" className="ot-route-builder__form-submit" disabled={!isValid || isSubmitLoading}>
                                         {isSubmitLoading ? "Creando tour..." : "Crear tour"}
                                     </Button>
                                 </div>
@@ -261,11 +284,11 @@ export default function RouteBuilderPage() {
                                         </div>
 
                                         <div className="ot-route-builder__calc-card">
-                                            <Button variant="outline-dark" className="ot-route-builder__calc-btn" onClick={() => { setShowForm(true) }}>
+                                            <Button variant="outline-dark" className="ot-route-builder__calc-btn" disabled={selectedPois.length === 0} onClick={() => { setShowForm(true) }}>
                                                 <span className="ot-route-builder__calc-icon">{walkIcon}</span>
                                                 Calcular ruta a pie
                                             </Button>
-                                            <Button variant="outline-dark" className="ot-route-builder__calc-btn" onClick={() => { setShowForm(true) }}>
+                                            <Button variant="outline-dark" className="ot-route-builder__calc-btn" disabled={selectedPois.length === 0} onClick={() => { setShowForm(true) }}>
                                                 <span className="ot-route-builder__calc-icon">{carIcon}</span>
                                                 Calcular ruta en coche
                                             </Button>

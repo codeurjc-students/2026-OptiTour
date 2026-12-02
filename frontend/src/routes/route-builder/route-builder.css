@@ -127,6 +127,20 @@
     border-color: var(--ot-primary-dark);
 }
 
+.ot-route-builder__form-submit:disabled,
+.ot-route-builder__form-submit[disabled] {
+    background-color: var(--ot-disabled);
+    border-color: var(--ot-disabled);
+    color: #f3f4f6;
+    opacity: 0.75;
+}
+
+.ot-route-builder__form-submit:disabled:hover,
+.ot-route-builder__form-submit[disabled]:hover {
+    background-color: var(--ot-disabled);
+    border-color: var(--ot-disabled);
+}
+
 .ot-route-builder__back-btn {
     background-color: #fff;
     border: 1px solid #212529;

@@ -305,7 +305,7 @@ public class PointOfInterestServiceClientE2ETest {
         imageField.sendKeys(firstImagePath + "\n" + secondImagePath);
 
         // Wait for image slots to be rendered, ensuring React processed the file inputs
-        wait.until(driver -> driver.findElements(By.className("ot-create-poi__image-slot")).size() == 2);
+        wait.until(driver -> driver.findElements(By.className("ot-image-upload-field__image-slot")).size() == 2);
 
         try {
             Thread.sleep(1000);
@@ -408,7 +408,7 @@ public class PointOfInterestServiceClientE2ETest {
                 .toAbsolutePath().normalize().toString();
         imageField.sendKeys(firstImagePath + "\n" + secondImagePath);
 
-        wait.until(driver -> driver.findElements(By.className("ot-create-poi__image-slot")).size() == 2);
+        wait.until(driver -> driver.findElements(By.className("ot-image-upload-field__image-slot")).size() == 2);
 
         try {
             Thread.sleep(1000);

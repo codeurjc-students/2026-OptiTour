@@ -14,6 +14,8 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.web.server.ResponseStatusException;
 
+import es.urjc.tfg.optitour.DTO.PointOfInterestIdListDTO;
+import es.urjc.tfg.optitour.DTO.TourCreateDTO;
 import es.urjc.tfg.optitour.DTO.TourDTO;
 import es.urjc.tfg.optitour.mapper.TourMapper;
 import es.urjc.tfg.optitour.model.Image;
@@ -35,6 +37,7 @@ public class TourServiceTest {
 	List<Tour> tours;
 	TourMapper mapperMock;
 	PointOfInterestRepository poiRepositoryMock;
+	List<PointOfInterest> pois;
 
 	// Given: We have a mocked database with 3 tours
 	@BeforeEach
@@ -48,10 +51,21 @@ public class TourServiceTest {
 		service = new TourService(repositoryMock, mapperMock, poiRepositoryMock);
 
 		// We create an example list
-		tours = new ArrayList<Tour>();
+		tours = new ArrayList<>();
 
 		for (int i = 0; i < 3; i++) {
 			tours.add(new Tour("Test tour " + i, "Test desc " + i));
+		}
+
+		pois = new ArrayList<>();
+
+		for (int i = 0; i < 3; i++) {
+			PointOfInterest newPoi = new PointOfInterest("Test POI " + i, "Test desc " + i, "Test city", "TestAddress",
+					"TestCoords");
+			newPoi.setId(i + 1);
+			newPoi.setTours(tours);
+			pois.add(newPoi);
+			tours.get(i).setPois(pois);
 		}
 	}
 
@@ -73,14 +87,6 @@ public class TourServiceTest {
 	@Test
 	@DisplayName("getTourById method should return the corresponding tour in database and have the correc POI list")
 	void getTourByIdTest() {
-		List<PointOfInterest> pois = new ArrayList<PointOfInterest>(); // We add the POI list
-
-		// We'll use the same POI list in all tours for simplicity
-		for (int i = 0; i < 3; i++) {
-			pois.add(new PointOfInterest("Test POI " + i, "Test desc " + i, "Test city", "TestAddress", "TestCoords"));
-			tours.get(i).setPois(pois);
-		}
-
 		// We return the optional object if ID is correct.
 		when(repositoryMock.findById(1)).thenReturn(Optional.of(tours.get(1)));
 
@@ -150,5 +156,89 @@ public class TourServiceTest {
 		assertEquals(targetTour, image.getTour());
 		assertTrue(targetTour.getImages().contains(image));
 		verify(repositoryMock).save(targetTour);
+	}
+
+	@Test
+	@DisplayName("createTour should call repository save method")
+	public void createTourTest() {
+		TourCreateDTO newTour = new TourCreateDTO("New Tour", "New tour description", 10.0,
+				new PointOfInterestIdListDTO(List.of(1L, 2L, 3L)));
+
+		when(repositoryMock.findByName("New Tour")).thenReturn(Optional.empty());
+		when(poiRepositoryMock.findById(1)).thenReturn(Optional.of(pois.get(0)));
+		when(poiRepositoryMock.findById(2)).thenReturn(Optional.of(pois.get(1)));
+		when(poiRepositoryMock.findById(3)).thenReturn(Optional.of(pois.get(2)));
+
+		Tour result = service.createTour(newTour);
+
+		assertNotNull(result);
+		assertEquals(newTour.name(), result.getName());
+		assertEquals(newTour.description(), result.getDescription());
+		assertEquals(newTour.price(), result.getPrice());
+
+		for (int i = 0; i < 3; i++)
+			assertEquals(newTour.selectedPois().idList().get(i), result.getPois().get(i).getId());
+
+		verify(repositoryMock).save(any(Tour.class));
+	}
+
+	@Test
+	@DisplayName("createTour should throw when called with repeated name")
+	public void crateTourRepeatedNameTest() {
+		when(repositoryMock.findByName("Test tour 0")).thenReturn(Optional.of(tours.get(0)));
+
+		TourCreateDTO newTour = new TourCreateDTO("Test tour 0", "New tour description", 10.0,
+				new PointOfInterestIdListDTO(List.of(1L, 2L, 3L)));
+
+		ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+			service.createTour(newTour);
+		});
+
+		assertEquals(
+				"400 BAD_REQUEST \"Ya exisite un tour con este nombre. Prueba con otro nombre e inténtalo de nuevo.\"",
+				e.getMessage());
+	}
+
+	@Test
+	@DisplayName("createTour with pois from different cities should throw")
+	public void createTourDifferentCitiesTest() {
+		TourCreateDTO newTour = new TourCreateDTO("New Tour", "New tour description", 10.0,
+				new PointOfInterestIdListDTO(List.of(1L, 2L, 3L)));
+
+		PointOfInterest differentPoi = new PointOfInterest("Test POI " + 3, "Test desc " + 3, "Other city",
+				"TestAddress",
+				"TestCoords");
+		differentPoi.setId(4);
+
+		when(repositoryMock.findByName("New Tour")).thenReturn(Optional.empty());
+		when(poiRepositoryMock.findById(1)).thenReturn(Optional.of(pois.get(0)));
+		when(poiRepositoryMock.findById(2)).thenReturn(Optional.of(pois.get(1)));
+		when(poiRepositoryMock.findById(3)).thenReturn(Optional.of(differentPoi));
+
+		ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+			service.createTour(newTour);
+		});
+
+		assertEquals(
+				"400 BAD_REQUEST \"Sólo se pueden seleccionar puntos de interés dentro de una misma ciudad.\"",
+				e.getMessage());
+	}
+
+	@Test
+	@DisplayName("createTour with incorrect poi id should throw")
+	public void createTourInccorrectPoiIdTest() {
+		TourCreateDTO newTour = new TourCreateDTO("New tour", "New tour description", 10.0,
+				new PointOfInterestIdListDTO(List.of(1L, 2L, 4L)));
+
+		when(poiRepositoryMock.findById(1)).thenReturn(Optional.of(pois.get(0)));
+		when(poiRepositoryMock.findById(2)).thenReturn(Optional.of(pois.get(1)));
+
+		ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+			service.createTour(newTour);
+		});
+
+		assertEquals(
+				"404 NOT_FOUND \"No existe ningún punto de interés con el ID 4.\"",
+				e.getMessage());
 	}
 }
