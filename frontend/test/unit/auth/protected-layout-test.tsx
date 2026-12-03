@@ -2,15 +2,15 @@ import { afterEach, expect, test, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter, Route, Routes } from "react-router";
-import ProtectedLayout from "../../src/layouts/protected-layout";
-import { useAuthStore } from "../../src/store/auth-store";
+import ProtectedLayout from "../../../src/layouts/protected-layout";
+import { useAuthStore } from "../../../src/store/auth-store";
 
 vi.mock("zustand/middleware", () => ({
     persist: (config: unknown) => config
 }));
 
-vi.mock("../../src/components/navbar/navbar", () => ({ default: () => null }));
-vi.mock("../../src/components/footer/footer", () => ({ default: () => null }));
+vi.mock("../../../src/components/navbar/navbar", () => ({ default: () => null }));
+vi.mock("../../../src/components/footer/footer", () => ({ default: () => null }));
 
 afterEach(() => {
     cleanup();

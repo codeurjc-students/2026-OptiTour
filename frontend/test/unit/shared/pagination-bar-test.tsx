@@ -1,7 +1,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
-import PaginationBar from "../../src/components/pagination-bar/pagination-bar";
+import PaginationBar from "../../../src/components/pagination-bar/pagination-bar";
 
 test('PaginationBar renders nothing when totalPages is less than 1', () => {
     const { container } = render(<PaginationBar totalPages={0} />);

@@ -2,9 +2,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, expect, test, vi } from "vitest";
-import EditProfile from "../../src/routes/my-profile/edit-profile";
+import EditProfile from "../../../src/routes/my-profile/edit-profile";
 
-vi.mock('../../src/service/user-service');
+vi.mock('../../../src/service/user-service');
 
 vi.mock("react-router-dom", async () => {
     const actual = await vi.importActual("react-router-dom");
@@ -14,7 +14,7 @@ vi.mock("react-router-dom", async () => {
     };
 });
 
-vi.mock("../../src/store/auth-store", () => ({
+vi.mock("../../../src/store/auth-store", () => ({
     useAuthStore: () => ({
         setLoggedUser,
     }),

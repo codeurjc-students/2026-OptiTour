@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
 import "@testing-library/jest-dom/vitest";
-import ImageCarousel from "../../src/components/image-carousel/image-carousel";
+import ImageCarousel from "../../../src/components/image-carousel/image-carousel";
 
 test('Check if carousel component shows tour card if tour list is provided', () => {
     render(<ImageCarousel

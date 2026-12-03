@@ -3,9 +3,9 @@ import '@testing-library/jest-dom/vitest';
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import PoiFieldsCard from "../../src/components/poi-fields-card/poi-fields-card";
-import type { PointOfInterestDTO } from "../../src/dto/point-of-interest-dto";
-import { poiSchema } from "../../src/schemas/point-of-interest-schema";
+import PoiFieldsCard from "../../../src/components/poi-fields-card/poi-fields-card";
+import type { PointOfInterestDTO } from "../../../src/dto/point-of-interest-dto";
+import { poiSchema } from "../../../src/schemas/point-of-interest-schema";
 
 const mockPoi: PointOfInterestDTO = {
     id: 1,

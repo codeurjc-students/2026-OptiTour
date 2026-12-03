@@ -1,11 +1,11 @@
 import { expect, test, vi } from "vitest";
-import { UserDTO } from '../../src/dto/user-dto.ts';
-import * as service from '../../src/service/auth-service.ts'
+import { UserDTO } from '../../../src/dto/user-dto.ts';
+import * as service from '../../../src/service/auth-service.ts'
 import { MemoryRouter } from "react-router-dom";
-import MyProfile from '../../src/routes/my-profile/my-profile.tsx';
-import Login from '../../src/routes/login/login.tsx';
+import MyProfile from '../../../src/routes/my-profile/my-profile.tsx';
+import Login from '../../../src/routes/login/login.tsx';
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { useAuthStore } from "../../src/store/auth-store.tsx";
+import { useAuthStore } from "../../../src/store/auth-store.tsx";
 import '@testing-library/jest-dom/vitest';
 
 
@@ -14,7 +14,7 @@ vi.mock('zustand/middleware', () => ({
     persist: (config: any) => config
 }));
 
-vi.mock('../../src/service/auth-service.ts');
+vi.mock('../../../src/service/auth-service.ts');
 
 test('Profile displays logged user data', async () => {
     // Given: a sample user

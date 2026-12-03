@@ -5,9 +5,9 @@ import { expect, test } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@testing-library/jest-dom/vitest";
-import TourManagement from "../../src/routes/admin/tour-management/tour-management";
-import { loginAs } from "./integration-test-setup";
-import TourDetail from "../../src/routes/tour-detail/tour-detail";
+import TourManagement from "../../../src/routes/admin/tour-management/tour-management";
+import { loginAs } from "../integration-test-setup";
+import TourDetail from "../../../src/routes/tour-detail/tour-detail";
 
 test("Checks if tour management loads pages from API when using pagination bar", async () => {
     await loginAs("admin@optitour.com", "Admin1234");

@@ -2,16 +2,16 @@ import { expect, test, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 
-import Index from '../../src/routes/index/index'
-import TourDetail from '../../src/routes/tour-detail/tour-detail'
-import * as service from '../../src/service/tour-service'
+import Index from '../../../src/routes/index/index'
+import TourDetail from '../../../src/routes/tour-detail/tour-detail'
+import * as service from '../../../src/service/tour-service'
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { TourDTO } from '../../src/dto/tour-dto';
-import TourManagement from '../../src/routes/admin/tour-management/tour-management';
-import { loginAs } from '../integration/integration-test-setup'
+import { TourDTO } from '../../../src/dto/tour-dto';
+import TourManagement from '../../../src/routes/admin/tour-management/tour-management';
+import { loginAs } from '../../integration/integration-test-setup'
 
 // First of all, we mock the service that make the request to backend:
-vi.mock('../../src/service/tour-service');
+vi.mock('../../../src/service/tour-service');
 
 test('Index displays tour list from request', async () => {
     // We create test data and set it to mocked service
@@ -175,4 +175,3 @@ test('Checks if tour delete UI elements render properly', async () => {
 
     expect(service.deleteTourById).toHaveBeenCalledWith(testTour.id);
 });
-

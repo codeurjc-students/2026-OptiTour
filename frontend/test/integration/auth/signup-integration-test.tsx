@@ -2,12 +2,12 @@
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
 import { expect, test } from "vitest";
-import * as service from "../../src/service/user-service";
-import Signup from "../../src/routes/signup/signup";
+import * as service from "../../../src/service/user-service";
+import Signup from "../../../src/routes/signup/signup";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@testing-library/jest-dom/vitest";
-import { loginAs } from "./integration-test-setup";
+import { loginAs } from "../integration-test-setup";
 
 test("Checks if signup service connects to real REST API and creates a user", async () => {
     const unique = Date.now().toString().slice(-6);

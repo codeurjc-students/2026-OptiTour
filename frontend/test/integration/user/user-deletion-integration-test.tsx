@@ -1,10 +1,10 @@
 import { expect, test, vi } from "vitest";
-import * as service from '../../src/service/user-service';
+import * as service from '../../../src/service/user-service';
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@testing-library/jest-dom/vitest";
-import DeleteProfile from "../../src/routes/my-profile/delete-profile";
-import { loginAs } from "./integration-test-setup";
+import DeleteProfile from "../../../src/routes/my-profile/delete-profile";
+import { loginAs } from "../integration-test-setup";
 
 vi.mock('zustand/middleware', () => ({
     persist: (config: any) => config

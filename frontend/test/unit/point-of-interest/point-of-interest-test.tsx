@@ -1,15 +1,15 @@
 import { expect, test, vi } from "vitest";
 import '@testing-library/jest-dom/vitest';
-import * as service from '../../src/service/point-of-interest-service'
-import { PointOfInterestDTO } from "../../src/dto/point-of-interest-dto";
+import * as service from '../../../src/service/point-of-interest-service'
+import { PointOfInterestDTO } from "../../../src/dto/point-of-interest-dto";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
-import PointOfInterestDetail from '../../src/routes/point-of-interest-detail/point-of-interest-detail';
-import POIManagement from "../../src/routes/admin/poi-management/poi-management";
-import CreatePointOfInterest from "../../src/routes/admin/create-poi/create-poi";
-import POIEdition from "../../src/routes/admin/edit-poi/edit-poi";
+import PointOfInterestDetail from '../../../src/routes/point-of-interest-detail/point-of-interest-detail';
+import POIManagement from "../../../src/routes/admin/poi-management/poi-management";
+import CreatePointOfInterest from "../../../src/routes/admin/create-poi/create-poi";
+import POIEdition from "../../../src/routes/admin/edit-poi/edit-poi";
 
-vi.mock('../../src/service/point-of-interest-service');
+vi.mock('../../../src/service/point-of-interest-service');
 
 const testPoi = {
     id: 1,

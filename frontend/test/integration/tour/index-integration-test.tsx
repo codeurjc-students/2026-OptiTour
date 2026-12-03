@@ -5,9 +5,9 @@ import { expect, test, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom/vitest'
 import { MemoryRouter } from 'react-router-dom';
-import Index from '../../src/routes/index/index';
+import Index from '../../../src/routes/index/index';
 import { Route, Routes } from 'react-router-dom';
-import TourDetail from '../../src/routes/tour-detail/tour-detail';
+import TourDetail from '../../../src/routes/tour-detail/tour-detail';
 
 test('Checks if tour-service calls the API and receive data correctly', async () => {
     // We render the index page at the JDOM virtual DOM.
