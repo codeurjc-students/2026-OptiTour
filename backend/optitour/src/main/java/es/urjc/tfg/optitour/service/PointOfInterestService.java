@@ -55,7 +55,7 @@ public class PointOfInterestService {
     public void validateUniqueName(String name) {
         if (repository.findByName(name).isPresent())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Ya exisite un punto de interés con este nombre. Prueba con otro punto de interés e inténtalo de nuevo");
+                    "Ya exisite un punto de interés con este nombre. Prueba con otro nombre e inténtalo de nuevo");
 
     }
 

@@ -16,6 +16,7 @@ import { API_BASE_URL } from '../../service/api-config';
 import Navbar from '../../components/navbar/navbar';
 import Footer from '../../components/footer/footer';
 import useDocumentTitle from '../../hooks/use-document-title';
+import InteractiveMap from '../../components/interactive-map/interactive-map';
 
 export function meta() {
     return [
@@ -27,7 +28,7 @@ const base_url = API_BASE_URL;
 
 const publicGroups = ['Grupo 1', 'Grupo 2'];
 
-function TourDetailPage() {
+export default function TourDetailPage() {
 
     const [tour, setTour] = useState<TourDTO>();
     const [loading, setLoading] = useState<boolean>(false);
@@ -109,12 +110,12 @@ function TourDetailPage() {
                             </div>
                             <div className="ot-tour-detail__data-row">
                                 <dt>Precio</dt>
-                                <dd>Precio del tour (si procede)</dd>
+                                {tour?.price === 0 ? "Tour gratuito" : <dd>{tour?.price} €</dd>}
                             </div>
                         </dl>
 
                         <h2 className="ot-tour-detail__poi-heading">
-                            Lista de puntos de interés (ordenados en orden de visita)
+                            LISTA DE PUNTOS DE INTERÉS (ordenados en orden de visita)
                         </h2>
 
                         <div className="ot-tour-detail__poi-list">
@@ -129,10 +130,16 @@ function TourDetailPage() {
                                         ? `${base_url}/image/${poi.images[0].id}`
                                         : undefined}
                                 />
-
-
                             ))}
                         </div>
+
+                        {tour?.pois && tour.pois.length > 0 && (
+
+                            <div className="mt-4" style={{ height: '400px', width: '100%', overflow: 'hidden', borderRadius: '12px' }}>
+                                <dt><h2 className="ot-tour-detail__poi-heading">MAPA</h2></dt>
+                                <InteractiveMap pois={tour.pois} />
+                            </div>
+                        )}
                     </Col>
 
                     {loggedUser ? (
@@ -174,5 +181,3 @@ function TourDetailPage() {
         </>
     );
 }
-
-export default TourDetailPage;

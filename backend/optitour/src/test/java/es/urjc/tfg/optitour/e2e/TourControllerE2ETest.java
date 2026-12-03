@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import javax.sql.rowset.serial.SerialBlob;
@@ -28,12 +29,15 @@ import io.restassured.http.ContentType;
 
 import es.urjc.tfg.optitour.BaseIntegrationTest;
 import es.urjc.tfg.optitour.DTO.ImageDTO;
+import es.urjc.tfg.optitour.DTO.PointOfInterestIdListDTO;
+import es.urjc.tfg.optitour.DTO.TourCreateDTO;
 import es.urjc.tfg.optitour.DTO.TourDTO;
 import es.urjc.tfg.optitour.model.Image;
 import es.urjc.tfg.optitour.model.Tour;
 import es.urjc.tfg.optitour.model.User;
 import es.urjc.tfg.optitour.model.PointOfInterest;
 import es.urjc.tfg.optitour.repository.PointOfInterestRepository;
+import es.urjc.tfg.optitour.repository.ImageRepository;
 import es.urjc.tfg.optitour.repository.TourRepository;
 import es.urjc.tfg.optitour.repository.UserRepository;
 import es.urjc.tfg.optitour.security.jwt.LoginRequest;
@@ -44,6 +48,9 @@ import java.util.ArrayList;
 public class TourControllerE2ETest extends BaseIntegrationTest {
         @Autowired
         private TourRepository repository;
+
+        @Autowired
+        private ImageRepository imageRepository;
 
         @Autowired
         private PointOfInterestRepository poiRepository;
@@ -181,6 +188,55 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                                 .statusCode(404);
         }
 
+        @Test
+        @DisplayName("createTour should create a tour without images in the request body")
+        void createTourWithoutImagesE2ETest() {
+                String adminToken = getAdminAuthToken();
+                long poiId = poiRepository.findAll().get(0).getId();
+
+                TourDTO result = given()
+                                .cookie("AuthToken", adminToken)
+                                .contentType(ContentType.JSON)
+                                .body(Map.of(
+                                                "name", "Created tour",
+                                                "description", "Tour description",
+                                                "price", 12.5,
+                                                "selectedPois", Map.of("idList", List.of(poiId))))
+                                .when()
+                                .post("/api/v1/tour/")
+                                .then()
+                                .statusCode(201)
+                                .extract().as(TourDTO.class);
+
+                assertEquals("Created tour", result.name());
+                assertEquals(12.5, result.price());
+                assertTrue(result.images().isEmpty());
+        }
+
+        @Test
+        @DisplayName("uploading multiple images to a tour should persist and associate them")
+        void uploadMultipleImagesToTourE2ETest() {
+                String adminToken = getAdminAuthToken();
+                long firstId = getFirstId();
+
+                ImageDTO[] result = given()
+                                .cookie("AuthToken", adminToken)
+                                .multiPart("file", "first-image.jpg", new byte[] { 4, 5, 6 }, "image/jpeg")
+                                .multiPart("file", "second-image.jpg", new byte[] { 7, 8, 9 }, "image/jpeg")
+                                .when()
+                                .post("/api/v1/tour/" + firstId + "/image")
+                                .then()
+                                .statusCode(201)
+                                .extract().as(ImageDTO[].class);
+
+                assertNotNull(result);
+                assertEquals(2, result.length);
+                assertTrue(result[0].id() > 0);
+                assertTrue(result[1].id() > 0);
+                assertEquals(firstId, imageRepository.findById(result[0].id()).orElseThrow().getTour().getId());
+                assertEquals(firstId, imageRepository.findById(result[1].id()).orElseThrow().getTour().getId());
+        }
+
         @AfterEach
         void tearDown() {
                 jdbcTemplate.execute("TRUNCATE TABLE tour RESTART IDENTITY CASCADE");
@@ -217,6 +273,47 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                 given()
                                 .when()
                                 .delete("/api/v1/delete/" + 1) // As we are not authenticated, we can use any tour id
+                                .then()
+                                .statusCode(403);
+        }
+
+        @Test
+        @DisplayName("createTour with correct data should return the correct tour dto and save it in database")
+        public void createTourE2ETest() {
+                String adminToken = getAdminAuthToken();
+                TourCreateDTO newTour = new TourCreateDTO("New tour", "New tour description", 10.0,
+                                new PointOfInterestIdListDTO(List.of(1L, 2L, 3L)));
+
+                TourDTO result = given()
+                                .cookie("AuthToken", adminToken)
+                                .contentType(ContentType.JSON)
+                                .body(newTour)
+                                .when()
+                                .post("/api/v1/tour/")
+                                .then()
+                                .statusCode(201)
+                                .extract().as(TourDTO.class);
+
+                Optional<Tour> op = repository.findByName("New tour");
+                assertFalse(op.isEmpty());
+
+                Tour saved = op.get();
+                assertEquals(result.name(), saved.getName());
+                assertEquals(result.description(), saved.getDescription());
+                assertEquals(result.price(), saved.getPrice());
+
+                for (int i = 0; i < 3; i++)
+                        assertEquals(newTour.selectedPois().idList().get(i), result.pois().get(i).id());
+        }
+
+        @Test
+        @DisplayName("createTour with no admin auth should return 403 status code")
+        public void createTourNoAuthE2ETest() {
+                given()
+                                .body(new TourCreateDTO("New tour", "New tour description", 10.0,
+                                                new PointOfInterestIdListDTO(List.of(1L, 2L, 3L))))
+                                .when()
+                                .post("/api/v1/tour/")
                                 .then()
                                 .statusCode(403);
         }

@@ -1,15 +1,15 @@
 import { beforeEach, expect, test, vi } from "vitest";
-import * as service from "../../src/service/user-service";
-import { useAuthStore as useAuthStoreOriginal } from "../../src/store/auth-store";
+import * as service from "../../../src/service/user-service";
+import { useAuthStore as useAuthStoreOriginal } from "../../../src/store/auth-store";
 import { act, findByLabelText, findByRole, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter } from "react-router-dom";
-import Signup from "../../src/routes/signup/signup";
-import CreateAdminAccount from "../../src/routes/admin/create-admin-account/create-admin-account";
-import { uploadUserImage } from "../../src/service/user-service";
+import Signup from "../../../src/routes/signup/signup";
+import CreateAdminAccount from "../../../src/routes/admin/create-admin-account/create-admin-account";
+import { uploadUserImage } from "../../../src/service/user-service";
 
-vi.mock("../../src/service/user-service");
-vi.mock("../../src/store/auth-store", () => {
+vi.mock("../../../src/service/user-service");
+vi.mock("../../../src/store/auth-store", () => {
     const doLogin = vi.fn().mockResolvedValue({ id: 10 });
     const refreshProfileImage = vi.fn();
     const useAuthStore = Object.assign(

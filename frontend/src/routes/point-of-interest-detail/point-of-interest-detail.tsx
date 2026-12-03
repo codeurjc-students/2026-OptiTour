@@ -101,7 +101,7 @@ export default function PointOfInterestDetail() {
                                     </div>
                                     <div className="ot-poi-detail__data-row">
                                         <dt>Mapa</dt>
-                                        <dd><InteractiveMap coords={poi?.coords} /></dd>
+                                        <dd><InteractiveMap pois={[poi!]} /></dd>
                                     </div>
                                     <div className="ot-poi-detail__data-row">
                                         <dt>Coordenadas</dt>

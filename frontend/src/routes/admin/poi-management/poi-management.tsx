@@ -214,7 +214,10 @@ export default function POIManagement() {
                                     imageSrc={poi.images && poi.images.length > 0 ? `${API_BASE_URL}/image/${poi.images[0].id}` : undefined}
                                     actions={
                                         <>
-                                            <Button variant="outline-dark" as={Link as any} to={`/point-of-interest/${poi.id}`}>Ver detalle</Button>
+                                            <Button variant="outline-dark" as={Link as any} to={`/point-of-interest/${poi.id}`}>
+                                                <i className="bi bi-eye me-2" />
+                                                Ver detalle
+                                            </Button>
                                             <Button variant="outline-dark" as={Link as any} to={`/admin/poi/edit/${poi.id}`}>
                                                 <i className="bi bi-pencil me-2"></i>
                                                 Editar

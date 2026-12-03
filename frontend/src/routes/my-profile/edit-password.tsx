@@ -32,6 +32,7 @@ export default function EditPassword() {
     });
 
     const {
+        getFieldState,
         formState: { isValid, errors }
     } = methods;
 
@@ -97,7 +98,8 @@ export default function EditPassword() {
                             <PasswordInput
                                 placeholder="Introduce tu contraseña actual"
                                 {...methods.register("oldPassword")}
-                                isInvalid={!!errors.oldPassword}
+                                isInvalid={getFieldState("oldPassword").isDirty && !!errors.oldPassword}
+                                isValid={getFieldState("oldPassword").isDirty && !errors.oldPassword}
                             />
                             {errors.oldPassword && (
                                 <div className="invalid-feedback d-block">

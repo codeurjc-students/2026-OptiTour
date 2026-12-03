@@ -26,6 +26,7 @@ export default function DeleteProfile() {
     const {
         register,
         handleSubmit: handleFormSubmit,
+        getFieldState,
         formState: { errors, isValid }
     } = useForm<DeleteProfileFormData>({
         resolver: zodResolver(deleteProfileSchema),
@@ -103,7 +104,8 @@ export default function DeleteProfile() {
                         <PasswordInput
                             placeholder="Introduce tu contraseña"
                             {...register("password")}
-                            isInvalid={!!errors.password}
+                            isInvalid={getFieldState("password").isDirty && !!errors.password}
+                            isValid={getFieldState("password").isDirty && !errors.password}
                         />
                         {errors.password && (
                             <div className="invalid-feedback d-block">
@@ -118,7 +120,7 @@ export default function DeleteProfile() {
                             id="confirm-deletion-checkbox"
                             className="ot-delete-profile__checkbox"
                             {...register("isConfirmed")}
-                            isInvalid={!!errors.isConfirmed}
+                            isInvalid={getFieldState("isConfirmed").isDirty && !!errors.isConfirmed}
                             label="Confirmo que quiero eliminar mi cuenta permanentemente."
                         />
                         {errors.isConfirmed && (

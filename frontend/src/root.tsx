@@ -5,6 +5,7 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import "./styles/variables.css";
 import { useAuthStore } from "./store/auth-store";
 import logo from "./assets/OptiTourLogo.png";
+import 'leaflet/dist/leaflet.css';
 
 export function meta() {
     return [

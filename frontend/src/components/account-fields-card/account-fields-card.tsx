@@ -85,7 +85,7 @@ export default function AccountFieldsCard({ loggedUser }: AccountFieldsCard) {
                                 <Form.Label>Correo electrónico</Form.Label>
                                 <Form.Control
                                     {...emailField.field}
-                                    isInvalid={emailField.fieldState.invalid}
+                                    isInvalid={emailField.fieldState.isDirty && emailField.fieldState.invalid}
                                     isValid={emailField.fieldState.isDirty && !emailField.fieldState.invalid}
                                     type="email" />
                                 <Form.Control.Feedback type="invalid">
@@ -99,7 +99,7 @@ export default function AccountFieldsCard({ loggedUser }: AccountFieldsCard) {
                                 <Form.Control
                                     type="tel"
                                     {...phoneField.field}
-                                    isInvalid={phoneField.fieldState.invalid}
+                                    isInvalid={phoneField.fieldState.isDirty && phoneField.fieldState.invalid}
                                     isValid={phoneField.fieldState.isDirty && !phoneField.fieldState.invalid}
                                 />
                                 <Form.Control.Feedback type="invalid">
@@ -113,7 +113,7 @@ export default function AccountFieldsCard({ loggedUser }: AccountFieldsCard) {
                                 <Form.Control
                                     type="text"
                                     {...userNameField.field}
-                                    isInvalid={userNameField.fieldState.invalid}
+                                    isInvalid={userNameField.fieldState.isDirty && userNameField.fieldState.invalid}
                                     isValid={userNameField.fieldState.isDirty && !userNameField.fieldState.invalid}
                                 />
                                 <Form.Control.Feedback type="invalid">

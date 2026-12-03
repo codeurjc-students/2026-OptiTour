@@ -1,12 +1,12 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import "@testing-library/jest-dom/vitest";
-import { UserDTO } from "../../src/dto/user-dto";
+import { UserDTO } from "../../../src/dto/user-dto";
 import { MemoryRouter } from "react-router-dom";
-import DeleteProfile from "../../src/routes/my-profile/delete-profile";
+import DeleteProfile from "../../../src/routes/my-profile/delete-profile";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import * as service from '../../src/service/user-service';
+import * as service from '../../../src/service/user-service';
 
-vi.mock('../../src/service/user-service');
+vi.mock('../../../src/service/user-service');
 
 const { mockDoLogout, mockNavigate } = vi.hoisted(() => ({
     mockDoLogout: vi.fn().mockResolvedValue(undefined),
@@ -21,7 +21,7 @@ vi.mock("react-router-dom", async () => {
     };
 });
 
-vi.mock("../../src/store/auth-store", () => ({
+vi.mock("../../../src/store/auth-store", () => ({
     useAuthStore: () => ({
         doLogout: mockDoLogout,
     }),

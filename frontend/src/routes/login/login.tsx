@@ -37,7 +37,8 @@ export default function Login() {
   const {
     register,
     handleSubmit: handleFormSubmit,
-    formState: { isValid, errors }
+  getFieldState,
+  formState: { isValid, errors }
   } = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
     mode: "onChange"
@@ -139,7 +140,8 @@ export default function Login() {
                 <Form.Label>Correo electrónico:</Form.Label>
                 <Form.Control type="email"
                   {...register("email")}
-                  isInvalid={!!errors.email}
+                  isInvalid={getFieldState("email").isDirty && !!errors.email}
+                  isValid={getFieldState("email").isDirty && !errors.email}
                   placeholder="" />
                 <Form.Control.Feedback type="invalid">
                   {errors.email?.message}
@@ -150,7 +152,8 @@ export default function Login() {
                 <Form.Label>Contraseña:</Form.Label>
                 <PasswordInput
                   {...register("password")}
-                  isInvalid={!!errors.password}
+                  isInvalid={getFieldState("password").isDirty && !!errors.password}
+                  isValid={getFieldState("password").isDirty && !errors.password}
                   placeholder=""
                 />
                 {errors.password && (

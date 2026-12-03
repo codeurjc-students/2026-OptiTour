@@ -123,7 +123,8 @@ public class PointOfInterestServiceClientE2ETest {
                             "INSERT INTO point_of_interest (id, name, description, city, address, coords, created_at) "
                                     + "VALUES (1, 'Museo del Prado', 'Pinacoteca con obras maestras de Velázquez y Goya.', "
                                     + "'Madrid', 'Calle de Ruiz de Alarcón, 23', '40.4137818,-3.6921271', NOW())");
-                    prado = repository.findById(1L).orElse(null);
+                    prado = repository.findById(1L)
+                            .orElseThrow(() -> new IllegalStateException("Could not recreate the default Prado POI."));
                 } else {
                     boolean modified = false;
                     if (!"Museo del Prado".equals(prado.getName())) {
@@ -182,7 +183,7 @@ public class PointOfInterestServiceClientE2ETest {
                 }
             });
         } catch (Exception e) {
-            System.err.println("Could not restore default POIs: " + e.getMessage());
+            throw new IllegalStateException("Could not restore default POIs.", e);
         }
     }
 
@@ -305,7 +306,7 @@ public class PointOfInterestServiceClientE2ETest {
         imageField.sendKeys(firstImagePath + "\n" + secondImagePath);
 
         // Wait for image slots to be rendered, ensuring React processed the file inputs
-        wait.until(driver -> driver.findElements(By.className("ot-create-poi__image-slot")).size() == 2);
+        wait.until(driver -> driver.findElements(By.className("ot-image-upload-field__image-slot")).size() == 2);
 
         try {
             Thread.sleep(1000);
@@ -408,7 +409,7 @@ public class PointOfInterestServiceClientE2ETest {
                 .toAbsolutePath().normalize().toString();
         imageField.sendKeys(firstImagePath + "\n" + secondImagePath);
 
-        wait.until(driver -> driver.findElements(By.className("ot-create-poi__image-slot")).size() == 2);
+        wait.until(driver -> driver.findElements(By.className("ot-image-upload-field__image-slot")).size() == 2);
 
         try {
             Thread.sleep(1000);
@@ -425,7 +426,7 @@ public class PointOfInterestServiceClientE2ETest {
 
         WebElement errorCard = wait.until(visibilityOfElementLocated(By.className("ot-error-card")));
         assertEquals(
-                "Ya exisite un punto de interés con este nombre. Prueba con otro punto de interés e inténtalo de nuevo",
+                "Ya exisite un punto de interés con este nombre. Prueba con otro nombre e inténtalo de nuevo",
                 errorCard.getText());
     }
 
@@ -491,7 +492,7 @@ public class PointOfInterestServiceClientE2ETest {
 
         WebElement errorCard = wait.until(visibilityOfElementLocated(By.className("ot-error-card")));
         assertEquals(
-                "Ya exisite un punto de interés con este nombre. Prueba con otro punto de interés e inténtalo de nuevo",
+                "Ya exisite un punto de interés con este nombre. Prueba con otro nombre e inténtalo de nuevo",
                 errorCard.getText());
     }
 }

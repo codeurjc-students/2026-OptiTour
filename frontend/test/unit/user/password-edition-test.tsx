@@ -2,9 +2,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import "@testing-library/jest-dom/vitest";
 import { MemoryRouter } from "react-router-dom";
 import { expect, test, vi } from "vitest";
-import EditPassword from "../../src/routes/my-profile/edit-password";
+import EditPassword from "../../../src/routes/my-profile/edit-password";
 
-vi.mock('../../src/service/user-service');
+vi.mock('../../../src/service/user-service');
 
 const { mockNavigate } = vi.hoisted(() => ({
     mockNavigate: vi.fn(),

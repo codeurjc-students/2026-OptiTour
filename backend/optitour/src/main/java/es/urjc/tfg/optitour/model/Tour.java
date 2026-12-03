@@ -25,6 +25,10 @@ public class Tour {
     private String name;
     private String description;
 
+    // All tours will be public until development phase 4
+    private boolean isPublic = true;
+    private double price;
+
     @ManyToMany()
     private List<PointOfInterest> pois;
 
@@ -34,10 +38,17 @@ public class Tour {
     public Tour() {
     }
 
-    public Tour(String name, String description, List<PointOfInterest> pois) {
+    public Tour(String name, String description, List<PointOfInterest> pois, double price, boolean isPublic) {
         this.name = name;
         this.description = description;
         this.pois = pois;
+        this.price = price;
+        this.isPublic = isPublic;
+    }
+
+    public Tour(String name, String description) {
+        this.name = name;
+        this.description = description;
     }
 
     public List<PointOfInterest> getPois() {
@@ -60,11 +71,6 @@ public class Tour {
         return name;
     }
 
-    public Tour(String name, String description) {
-        this.name = name;
-        this.description = description;
-    }
-
     public String getDescription() {
         return description;
     }
@@ -77,4 +83,11 @@ public class Tour {
         this.description = description;
     }
 
+    public boolean isPublic() {
+        return isPublic;
+    }
+
+    public double getPrice() {
+        return price;
+    }
 }

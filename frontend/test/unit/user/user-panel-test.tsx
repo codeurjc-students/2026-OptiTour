@@ -2,11 +2,11 @@ import { test, vi, expect, beforeEach } from "vitest";
 import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { UserDTO } from "../../src/dto/user-dto";
-import * as service from '../../src/service/user-service';
-import UserManagement from "../../src/routes/admin/user-management/user-management";
+import { UserDTO } from "../../../src/dto/user-dto";
+import * as service from '../../../src/service/user-service';
+import UserManagement from "../../../src/routes/admin/user-management/user-management";
 
-vi.mock('../../src/service/user-service');
+vi.mock('../../../src/service/user-service');
 
 beforeEach(() => {
     vi.clearAllMocks();

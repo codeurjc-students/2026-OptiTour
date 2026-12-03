@@ -5,6 +5,8 @@ export interface TourDTO {
     id: number,
     name: string,
     description: string,
+    isPublic: boolean,
+    price: number,
     pois: PointOfInterestDTO[];
     images: ImageDTO[]
 }

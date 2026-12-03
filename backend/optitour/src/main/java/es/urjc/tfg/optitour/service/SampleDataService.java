@@ -246,7 +246,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Puerta del Sol",
                                                                         "Kilómetro cero de las carreteras radiales españolas y reloj emblemático.",
                                                                         "Madrid", "Plaza de la Puerta del Sol",
-                                                                        "40.4167278,-3.7033387")));
+                                                                        "40.4167278,-3.7033387")),
+                                        0.0, true);
                         saveTourWithPois(madridTour);
 
                         saveTourWithPois(new Tour("Barcelona, España",
@@ -270,7 +271,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Barrio Gótico",
                                                                         "Centro histórico de la ciudad con callejuelas y arquitectura medieval.",
                                                                         "Barcelona", "Plaça de Sant Jaume, s/n",
-                                                                        "41.382845,2.177432"))));
+                                                                        "41.382845,2.177432")),
+                                        9.99, true));
 
                         saveTourWithPois(new Tour("Sevilla, España",
                                         "Disfruta de la Giralda, el Alcázar y el encanto andaluz.", List.of(
@@ -293,7 +295,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Barrio de Santa Cruz",
                                                                         "Antigua judería con calles estrechas, plazas con naranjos y patios floridos.",
                                                                         "Sevilla", "Plaza de Santa Cruz, s/n",
-                                                                        "37.385000,-5.988000"))));
+                                                                        "37.385000,-5.988000")),
+                                        7.50, true));
 
                         saveTourWithPois(new Tour("Valencia, España",
                                         "Conoce la Ciudad de las Artes y las Ciencias y prueba la auténtica paella.",
@@ -318,7 +321,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Jardín del Turia",
                                                                         "Parque lineal urbano situado en el antiguo cauce del río Turia.",
                                                                         "Valencia", "Antiguo cauce del Turia",
-                                                                        "39.479500,-0.366200"))));
+                                                                        "39.479500,-0.366200")),
+                                        0.0, true));
 
                         saveTourWithPois(new Tour("Bilbao, España",
                                         "Visita el museo Guggenheim y degusta los mejores pintxos.", List.of(
@@ -341,7 +345,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Mirador de Artxanda",
                                                                         "Mirador con vistas panorámicas de toda la ría.",
                                                                         "Bilbao", "Monte Artxanda",
-                                                                        "43.273056,-2.922222"))));
+                                                                        "43.273056,-2.922222")),
+                                        5.99, true));
 
                         saveTourWithPois(
                                         new Tour("Granada, España",
@@ -370,7 +375,8 @@ public class SampleDataService {
                                                                                         "Famoso por sus casas cueva y su tradición flamenca.",
                                                                                         "Granada",
                                                                                         "Camino del Sacromonte, s/n",
-                                                                                        "37.182222,-3.583333"))));
+                                                                                        "37.182222,-3.583333")),
+                                                        8.99, true));
 
                         saveTourWithPois(new Tour("Málaga, España",
                                         "Sol, playa y el museo de su hijo predilecto, Picasso.", List.of(
@@ -393,7 +399,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Teatro Romano",
                                                                         "Vestigio de la Malacca romana al pie de la Alcazaba.",
                                                                         "Málaga", "Calle Alcazabilla, s/n",
-                                                                        "36.721667,-4.417222"))));
+                                                                        "36.721667,-4.417222")),
+                                        0.0, true));
 
                         saveTourWithPois(new Tour("Toledo, España",
                                         "La ciudad de las tres culturas te espera con su rica historia.", List.of(
@@ -416,7 +423,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Mirador del Valle",
                                                                         "Punto panorámico sobre el meandro del río Tajo.",
                                                                         "Toledo", "Carretera de Circunvalación, s/n",
-                                                                        "39.849167,-4.026389"))));
+                                                                        "39.849167,-4.026389")),
+                                        4.99, true));
 
                         saveTourWithPois(new Tour("Córdoba, España",
                                         "Piérdete en su impresionante Mezquita-Catedral y sus patios.", List.of(
@@ -439,7 +447,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Medina Azahara",
                                                                         "Yacimiento arqueológico de la fastuosa ciudad califal omeya.",
                                                                         "Córdoba", "Ctra. de Palma del Río, km 5.5",
-                                                                        "37.886389,-4.867222"))));
+                                                                        "37.886389,-4.867222")),
+                                        6.50, true));
 
                         saveTourWithPois(new Tour("Santiago de Compostela, España",
                                         "El destino final del famoso Camino, con su imponente Catedral.", List.of(
@@ -465,7 +474,8 @@ public class SampleDataService {
                                                                         "Monasterio benedictino con impresionante fachada barroca.",
                                                                         "Santiago de Compostela",
                                                                         "Praza da Inmaculada, 3",
-                                                                        "42.882222,-8.543889"))));
+                                                                        "42.882222,-8.543889")),
+                                        0.0, true));
 
                         saveTourWithPois(new Tour("París, Francia",
                                         "La ciudad del amor, la Torre Eiffel y el museo del Louvre.", List.of(
@@ -487,7 +497,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Sacré-Cœur",
                                                                         "Templo blanco en la colina de Montmartre con vistas de todo París.",
                                                                         "París", "35 Rue du Chevalier de la Barre",
-                                                                        "48.886705,2.343104"))));
+                                                                        "48.886705,2.343104")),
+                                        14.99, true));
 
                         saveTourWithPois(new Tour("Roma, Italia",
                                         "Un museo al aire libre con el Coliseo y el Vaticano.", List.of(
@@ -510,7 +521,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Foro Romano",
                                                                         "Zona central de la Roma republicana e imperial con ruinas.",
                                                                         "Roma", "Via della Salara Vecchia",
-                                                                        "41.892461,12.485325"))));
+                                                                        "41.892461,12.485325")),
+                                        12.99, true));
 
                         saveTourWithPois(new Tour("Londres, Reino Unido",
                                         "Historia y modernidad junto al Big Ben y el London Eye.", List.of(
@@ -533,7 +545,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Museo Británico",
                                                                         "Museo enciclopédico con reliquias mundiales.",
                                                                         "Londres", "Great Russell St",
-                                                                        "51.519413,-0.126957"))));
+                                                                        "51.519413,-0.126957")),
+                                        14.50, true));
 
                         saveTourWithPois(new Tour("Berlín, Alemania",
                                         "Una ciudad llena de historia y una vibrante cultura alternativa.", List.of(
@@ -556,7 +569,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Isla de los Museos",
                                                                         "Complejo museístico Patrimonio de la Humanidad.",
                                                                         "Berlín", "Museumsinsel",
-                                                                        "52.521111,13.401111"))));
+                                                                        "52.521111,13.401111")),
+                                        0.0, true));
 
                         saveTourWithPois(
                                         new Tour("Ámsterdam, Países Bajos",
@@ -580,7 +594,8 @@ public class SampleDataService {
                                                                         new PointOfInterest("Vondelpark",
                                                                                         "El parque urbano más extenso y popular de Ámsterdam.",
                                                                                         "Ámsterdam", "Vondelpark",
-                                                                                        "52.358000,4.868000"))));
+                                                                                        "52.358000,4.868000")),
+                                                        11.99, true));
 
                         saveTourWithPois(new Tour("Praga, República Checa",
                                         "La ciudad de las cien cúpulas con su encanto medieval.", List.of(
@@ -601,7 +616,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Catedral de San Vito",
                                                                         "Majestuosa catedral gótica situada dentro del castillo.",
                                                                         "Praga", "III. nádvoří 48/2",
-                                                                        "50.090889,14.400500"))));
+                                                                        "50.090889,14.400500")),
+                                        7.99, true));
 
                         saveTourWithPois(
                                         new Tour("Viena, Austria",
@@ -627,7 +643,8 @@ public class SampleDataService {
                                                                         new PointOfInterest("Ópera Estatal de Viena",
                                                                                         "Uno de los teatros de ópera más prestigiosos del mundo.",
                                                                                         "Viena", "Opernring 2",
-                                                                                        "48.203000,16.369100"))));
+                                                                                        "48.203000,16.369100")),
+                                                        10.50, true));
 
                         saveTourWithPois(new Tour("Budapest, Hungría",
                                         "Relájate en sus baños termales tras recorrer el Danubio.", List.of(
@@ -650,7 +667,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Castillo de Buda",
                                                                         "Palacio histórico de los reyes húngaros en la colina del castillo.",
                                                                         "Budapest", "Szent György tér 2",
-                                                                        "47.496111,19.039722"))));
+                                                                        "47.496111,19.039722")),
+                                        0.0, true));
 
                         saveTourWithPois(new Tour("Atenas, Grecia",
                                         "Cuna de la civilización occidental con la majestuosa Acrópolis.", List.of(
@@ -671,7 +689,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Estadio Panatenaico",
                                                                         "Estadio histórico de mármol blanco sede de los Juegos Olímpicos.",
                                                                         "Atenas", "Leof. Vasileos Konstantinou",
-                                                                        "37.968611,23.741111"))));
+                                                                        "37.968611,23.741111")),
+                                        8.50, true));
 
                         saveTourWithPois(new Tour("Nueva York, EE. UU.",
                                         "La ciudad que nunca duerme te espera con Times Square y Central Park.",
@@ -695,7 +714,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Puente de Brooklyn",
                                                                         "Puente colgante histórico que conecta Manhattan y Brooklyn.",
                                                                         "Nueva York", "Brooklyn Bridge",
-                                                                        "40.706100,-73.996900"))));
+                                                                        "40.706100,-73.996900")),
+                                        19.99, true));
 
                         saveTourWithPois(new Tour("Tokio, Japón",
                                         "Tecnología, tradición y una gastronomía inigualable.", List.of(
@@ -718,7 +738,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Akihabara",
                                                                         "Centro neurálgico de la cultura otaku y electrónica.",
                                                                         "Tokio", "Sotokanda",
-                                                                        "35.702222,139.774167"))));
+                                                                        "35.702222,139.774167")),
+                                        16.99, true));
 
                         saveTourWithPois(new Tour("Sídney, Australia", "Surf, playas y su icónica Casa de la Ópera.",
                                         List.of(
@@ -741,7 +762,8 @@ public class SampleDataService {
                                                         new PointOfInterest("The Rocks",
                                                                         "Barrio histórico con calles adoquinadas y pubs coloniales.",
                                                                         "Sídney", "The Rocks",
-                                                                        "-33.859700,151.209000"))));
+                                                                        "-33.859700,151.209000")),
+                                        13.99, true));
 
                         saveTourWithPois(new Tour("Río de Janeiro, Brasil",
                                         "Carnaval, el Cristo Redentor y las playas de Copacabana.", List.of(
@@ -764,7 +786,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Estadio Maracaná",
                                                                         "Templo legendario del fútbol brasileño y mundial.",
                                                                         "Río de Janeiro", "Av. Pres. Castelo Branco",
-                                                                        "-22.912167,-43.230167"))));
+                                                                        "-22.912167,-43.230167")),
+                                        0.0, true));
 
                         saveTourWithPois(
                                         new Tour("Buenos Aires, Argentina",
@@ -790,7 +813,8 @@ public class SampleDataService {
                                                                         new PointOfInterest("Cementerio de la Recoleta",
                                                                                         "Necrópolis célebre por sus mausoleos neoclásicos.",
                                                                                         "Buenos Aires", "Junín 1760",
-                                                                                        "-34.587778,-58.393056"))));
+                                                                                        "-34.587778,-58.393056")),
+                                                        6.99, true));
 
                         saveTourWithPois(new Tour("Ciudad del Cabo, Sudáfrica",
                                         "Naturaleza salvaje y vistas increíbles desde Table Mountain.", List.of(
@@ -814,7 +838,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Barrio Bo-Kaap",
                                                                         "Histórico barrio de casas de colores brillantes.",
                                                                         "Ciudad del Cabo", "Bo-Kaap",
-                                                                        "-33.921389,18.414444"))));
+                                                                        "-33.921389,18.414444")),
+                                        9.50, true));
 
                         saveTourWithPois(new Tour("El Cairo, Egipto",
                                         "Misterio y antigüedad junto a las Grandes Pirámides de Guiza.", List.of(
@@ -837,7 +862,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Plaza Tahrir",
                                                                         "Centro neurálgico de la ciudad y sede del museo neoclásico.",
                                                                         "El Cairo", "Meret Basha",
-                                                                        "30.044444,31.235556"))));
+                                                                        "30.044444,31.235556")),
+                                        11.50, true));
 
                         saveTourWithPois(new Tour("Estambul, Turquía", "Donde Oriente y Occidente se encuentran.",
                                         List.of(
@@ -859,7 +885,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Cisterna Basílica",
                                                                         "Antiguo depósito subterráneo de agua con columnas de mármol.",
                                                                         "Estambul", "Alemdar",
-                                                                        "41.008333,28.977778"))));
+                                                                        "41.008333,28.977778")),
+                                        0.0, true));
 
                         saveTourWithPois(new Tour("Bangkok, Tailandia",
                                         "Templos dorados, mercados flotantes y vida callejera vibrante.", List.of(
@@ -882,7 +909,8 @@ public class SampleDataService {
                                                         new PointOfInterest("Mercado Chatuchak",
                                                                         "Inmenso mercado de fin de semana con miles de puestos tradicionales.",
                                                                         "Bangkok", "Kamphaeng Phet 2 Rd",
-                                                                        "13.799722,100.550278"))));
+                                                                        "13.799722,100.550278")),
+                                        7.99, true));
 
                         saveTourWithPois(
                                         new Tour("Dubái, EAU",
@@ -908,7 +936,8 @@ public class SampleDataService {
                                                                         new PointOfInterest("Palm Jumeirah",
                                                                                         "Isla artificial en forma de palmera con resorts y parques.",
                                                                                         "Dubái", "Palm Jumeirah",
-                                                                                        "25.112400,55.139000"))));
+                                                                                        "25.112400,55.139000")),
+                                                        18.50, true));
 
                         saveTourWithPois(new Tour("Kioto, Japón",
                                         "Santuarios milenarios, jardines zen y la magia de las geishas.", List.of(
@@ -930,8 +959,8 @@ public class SampleDataService {
                                                                         "34.994857,135.785046"),
                                                         new PointOfInterest("Barrio de Gion",
                                                                         "Distrito tradicional con casas de té machiya frecuentadas por geishas.",
-                                                                        "Kioto", "Gion", "35.003700,135.777200"))));
-
+                                                                        "Kioto", "Gion", "35.003700,135.777200")),
+                                        13.50, true));
                         List<Tour> sampleTours = tourRepository.findAll();
                         assignSamplePoiDates(sampleTours);
                         addImagesToSampleTour(sampleTours, "Madrid, España", "madrid", "madrid",
