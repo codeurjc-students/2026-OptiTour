@@ -123,7 +123,8 @@ public class PointOfInterestServiceClientE2ETest {
                             "INSERT INTO point_of_interest (id, name, description, city, address, coords, created_at) "
                                     + "VALUES (1, 'Museo del Prado', 'Pinacoteca con obras maestras de Velázquez y Goya.', "
                                     + "'Madrid', 'Calle de Ruiz de Alarcón, 23', '40.4137818,-3.6921271', NOW())");
-                    prado = repository.findById(1L).orElse(null);
+                    prado = repository.findById(1L)
+                            .orElseThrow(() -> new IllegalStateException("Could not recreate the default Prado POI."));
                 } else {
                     boolean modified = false;
                     if (!"Museo del Prado".equals(prado.getName())) {
@@ -182,7 +183,7 @@ public class PointOfInterestServiceClientE2ETest {
                 }
             });
         } catch (Exception e) {
-            System.err.println("Could not restore default POIs: " + e.getMessage());
+            throw new IllegalStateException("Could not restore default POIs.", e);
         }
     }
 

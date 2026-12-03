@@ -126,7 +126,8 @@ public class TourServiceClientE2ETest {
                             "INSERT INTO point_of_interest (id, name, description, city, address, coords, created_at) "
                                     + "VALUES (1, 'Museo del Prado', 'Pinacoteca con obras maestras de Velázquez y Goya.', "
                                     + "'Madrid', 'Calle de Ruiz de Alarcón, 23', '40.4137818,-3.6921271', NOW())");
-                    prado = repository.findById(1L).orElse(null);
+                    prado = repository.findById(1L)
+                            .orElseThrow(() -> new IllegalStateException("Could not recreate the default Prado POI."));
                 } else {
                     boolean modified = false;
                     if (!"Museo del Prado".equals(prado.getName())) {
@@ -175,7 +176,7 @@ public class TourServiceClientE2ETest {
                 }
             });
         } catch (Exception e) {
-            System.err.println("Could not restore default POIs: " + e.getMessage());
+            throw new IllegalStateException("Could not restore default POIs.", e);
         }
     }
 
@@ -185,9 +186,10 @@ public class TourServiceClientE2ETest {
                 Tour madridTour = tourRepository.findById(1L).orElse(null);
                 if (madridTour == null) {
                     jdbcTemplate.update(
-                            "INSERT INTO tour (id, name, description) "
-                                    + "VALUES (1, 'Madrid, España', 'Descubre la capital de España, sus museos y su vibrante vida nocturna.')");
-                    madridTour = tourRepository.findById(1L).orElse(null);
+                            "INSERT INTO tour (id, name, description, is_public, price) "
+                                    + "VALUES (1, 'Madrid, España', 'Descubre la capital de España, sus museos y su vibrante vida nocturna.', TRUE, 0.0)");
+                    madridTour = tourRepository.findById(1L)
+                            .orElseThrow(() -> new IllegalStateException("Could not recreate the default Madrid tour."));
                 } else {
                     boolean modified = false;
                     if (!"Madrid, España".equals(madridTour.getName())) {
@@ -208,12 +210,14 @@ public class TourServiceClientE2ETest {
                 if (madridTour != null) {
                     List<PointOfInterest> madridPois = new ArrayList<>();
                     for (long poiId = 1L; poiId <= 5L; poiId++) {
-                        repository.findById(poiId).ifPresent(madridPois::add);
+                        PointOfInterest poi = repository.findById(poiId).orElse(null);
+                        if (poi == null) {
+                            throw new IllegalStateException("Could not restore default POI " + poiId + ".");
+                        }
+                        madridPois.add(poi);
                     }
-                    if (!madridPois.isEmpty() && madridTour.getPois().size() != madridPois.size()) {
-                        madridTour.setPois(madridPois);
-                        tourRepository.saveAndFlush(madridTour);
-                    }
+                    madridTour.setPois(madridPois);
+                    tourRepository.saveAndFlush(madridTour);
 
                     Integer imageCount = jdbcTemplate.queryForObject(
                             "SELECT COUNT(*) FROM image WHERE tour_id = 1", Integer.class);
@@ -234,7 +238,7 @@ public class TourServiceClientE2ETest {
                 }
             });
         } catch (Exception e) {
-            System.err.println("Could not restore default tours: " + e.getMessage());
+            throw new IllegalStateException("Could not restore default tours.", e);
         }
     }
 
@@ -326,20 +330,29 @@ public class TourServiceClientE2ETest {
     @Test
     @DisplayName("Checks if tour deletion workflow works properly")
     public void delteTourClientE2ETest() {
+        String testTourName = "Test tour deletion " + System.currentTimeMillis();
+        tourRepository.saveAndFlush(new Tour(testTourName, "Tour created for the deletion E2E test.",
+                new ArrayList<>(), 0.0, true));
+
         driver.get("http://localhost:5173/admin/tours");
         login("admin@optitour.com", "Admin1234");
 
         wait.until(urlToBe("http://localhost:5173/admin/tours"));
-        wait.until(visibilityOfElementLocated(By.className("btn-outline-danger")));
+        int lastPage = (int) Math.ceil(tourRepository.count() / 10.0);
+        if (lastPage > 1) {
+            wait.until(elementToBeClickable(By.cssSelector("button[aria-label='Página " + lastPage + "']"))).click();
+        }
 
-        List<WebElement> deleteButtons = driver.findElements(By.className("btn-outline-danger"));
-        deleteButtons.get(0).click();
+        WebElement testTour = wait.until(visibilityOfElementLocated(By.xpath(
+                "//div[contains(@class,'ot-tour-list-item')][.//span[contains(@class,'ot-list-item__title') and text()='"
+                        + testTourName + "']]")));
+        testTour.findElement(By.className("btn-outline-danger")).click();
 
         WebElement confirmButton = wait.until(visibilityOfElementLocated(By.className("ot-modal__nav-btn")));
         confirmButton.click();
 
         WebElement confirmText = wait.until(visibilityOfElementLocated(By.id("confirmMessage")));
-        assertEquals("Se ha eliminado correctamente el tour Madrid, España", confirmText.getText());
+        assertEquals("Se ha eliminado correctamente el tour " + testTourName, confirmText.getText());
     }
 
     @Test
