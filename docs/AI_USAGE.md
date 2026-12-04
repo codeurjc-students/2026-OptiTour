@@ -789,3 +789,88 @@ boolean removed = target.getImages().removeIf(image -> {
 * **Cómo ha sido usada:** Se le pide a la IA que implemente un nuevo componente con botones de página para el panel de gestión de tours. Se opta por esta forma de paginación ya que, durante la implementación de los paneles de gestión de usuario y puntos de interés, se observó que llegar a consultar elementos de las últimas páginas puede llegar a hacerse pesado mediante el botón de cargar más, por lo que en próximas ramas se ha decidio sustituir ese sistema por una barra de botones de página. 
 
 Por lo tanto, se le pide a la IA que implemente tanto la parte estética como la lógica que gestiona la pulsación de los botones y cuántos botones aparecen mediante props. Genera en su totalidad el código de los archivos `pagination-nar.tsx` y `pagination-bar.css`. No obstante, la lógica de navegación de páginas e integración con backend se implementan de manera manual.
+
+---
+
+* **Fecha:** 30/11/2026
+* **Fase:** Fase 3
+* **Objetivo:** Información acerca de mapa interactivo
+* **Herramienta:** Cuaderno de Google Gemini
+* **Modelo concreto:** Google Gemini 3.1 Pro
+* **Cómo ha sido usada:** Se le pregunta a la IA por una manera de crear un mapa interactivo con más de un marcador en el constructor de tours, que sirva para poder dibujar la ruta optimizada en el futuro cuando el algoritmo de optimización sea implementado. La IA responde recomendando el uso de la librería Leaflet (mediante `react-leaflet`), con teselas de Open Street Map, y explica cómo este componente puede dibujar marcadores a partir de una lista de puntos de interés.
+
+---
+
+* **Fecha:** 1/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Maquetar nuevo formulario de creación de tours
+* **Herramienta:** Chat de Visual Studio Code
+* **Modelo concreto:** GitHub Copilot
+* **Cómo ha sido usada:** Se le pide a la IA la maqueta del formulario que aparece al pulsar cualquiera de los botones de cálculo de ruta (a pie o en coche). La transición entre lista de puntos de interés e integración con el backend son implementados manualmente.
+
+---
+
+* **Fecha:** 1/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Reaprovechar lógica de subida de imágenes desde el frontend
+* **Herramienta:** Chat de Visual Studio Code
+* **Modelo concreto:** GitHub Copilot
+* **Cómo ha sido usada:** Dado que se necesita de nuevo un componente que permita cargar más de una imagen en un formulario, se le pide a la IA que mueva la lógica ya implementada en el formulario de creación de punto de interés a un nuevo componente que es reutilizado en ambos formularios. De este modo, la IA crea el componente ImageField, a partir del código preexistente del formulario de creación de punto de interés.
+
+---
+
+* **Fecha:** 2/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Restringir el acceso al constructor de tours a usuarios no administradores de manera temporal.
+* **Herramienta:** Chat de Visual Studio Code
+* **Modelo concreto:** GitHub Copilot
+* **Cómo ha sido usada:** Dado que la creación de tours privados para usuarios registrados se trata de una funcionalidad de la Fase 4, de manera temporal la creación de tours queda temporalmente limitada a usuarios con premisos de administrador. Para ello, se le pide a la IA que escriba un nuevo layout con navbar y footer limitado a administradores, para incluir la ruta del constructor de tours en dicho layout. Además, se elimina el botón de creación de tour de la página de inicio para usuarios anónimos y registrados sin permisos de administrador.
+
+---
+
+* **Fecha:** 2/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Reorganización de pruebas automáticas en frontend
+* **Herramienta:** Chat de Visual Studio Code
+* **Modelo concreto:** GitHub Copilot
+* **Cómo ha sido usada:** Se le pide a la IA que reorganice, sin modificar el código, los test unitarios y de integración en frontend, ya que durante el desarrollo no se siguió una manera estándar de ordenarlos al igual que para los test de backend. La estructura resultante agrupa las pruebas por tipo y funcionalidad:
+
+```text
+frontend/test/
+├── integration/
+│   ├── auth/
+│   │   └── signup-integration-test.tsx
+│   ├── point-of-interest/
+│   │   └── point-of-interest-integration-test.tsx
+│   ├── tour/
+│   │   ├── index-integration-test.tsx
+│   │   └── tour-management-integration-test.tsx
+│   ├── user/
+│   │   ├── password-edition-integration-test.tsx
+│   │   ├── user-deletion-integration-test.tsx
+│   │   ├── user-edition-integration-test.tsx
+│   │   └── user-panel-integration-test.tsx
+│   └── integration-test-setup.ts
+└── unit/
+    ├── auth/
+    │   ├── auth-test.tsx
+    │   ├── protected-layout-test.tsx
+    │   └── signup-test.tsx
+    ├── point-of-interest/
+    │   ├── poi-fields-card-test.tsx
+    │   └── point-of-interest-test.tsx
+    ├── shared/
+    │   ├── image-carousel-test.tsx
+    │   ├── image-upload-field-test.tsx
+    │   ├── page-titles-test.tsx
+    │   └── pagination-bar-test.tsx
+    ├── tour/
+    │   ├── route-builder-test.tsx
+    │   ├── route-schema-test.tsx
+    │   └── tour-service-test.tsx
+    └── user/
+        ├── password-edition-test.tsx
+        ├── user-deletion-test.tsx
+        ├── user-edition-test.tsx
+        └── user-panel-test.tsx
+```
