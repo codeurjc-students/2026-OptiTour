@@ -62,18 +62,14 @@ public class TourService {
         return repository.findByName(name).isEmpty();
     }
 
-    public Tour createTour(TourCreateDTO newTour) {
-        if (!validateRepeatedName(newTour.name()))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "Ya exisite un tour con este nombre. Prueba con otro nombre e inténtalo de nuevo.");
-
+    private List<PointOfInterest> createPoiListFromIdList(List<Long> idList) {
         // Tour constructor accepts a PointOfInterest list. We need to convert pois from
         // dto to saved
         // data in database, so we can register the relationship in database
 
         String city = "";
-        List<PointOfInterest> auxPois = new ArrayList<>();
-        for (long id : newTour.selectedPois().idList()) {
+        List<PointOfInterest> actualPois = new ArrayList<>();
+        for (long id : idList) {
             Optional<PointOfInterest> op = poiRepository.findById(id);
 
             if (op.isEmpty())
@@ -89,20 +85,62 @@ public class TourService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                         "Sólo se pueden seleccionar puntos de interés dentro de una misma ciudad.");
 
-            auxPois.add(selectedPoi);
+            actualPois.add(selectedPoi);
         }
 
-        Tour createdTour = new Tour(newTour.name(), newTour.description(), auxPois, newTour.price(),
-                true);
+        return actualPois;
+    }
 
+    private void associateTourToPoiList(Tour tour, List<PointOfInterest> pois) {
         // We also need to add createdTour to each related poi.
-        for (PointOfInterest poi : auxPois) {
-            poi.getTours().add(createdTour);
+        for (PointOfInterest poi : pois) {
+            poi.getTours().add(tour);
             poiRepository.save(poi);
         }
+    }
+
+    private void disassociateRemovedPois(Tour tour, List<PointOfInterest> oldList, List<Long> newList) {
+        // For tour edition, user can remove pois from tour. We need to reflect this
+        // changes in database.
+        for (PointOfInterest poi : oldList) {
+            if (newList.indexOf(poi.getId()) == -1) {
+                List<Tour> tourList = poi.getTours();
+                tourList.remove(tour);
+                poi.setTours(tourList);
+                poiRepository.save(poi);
+            }
+        }
+    }
+
+    public Tour createTour(TourCreateDTO newTour) {
+        if (!validateRepeatedName(newTour.name()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Ya exisite un tour con este nombre. Prueba con otro nombre e inténtalo de nuevo.");
+
+        List<PointOfInterest> actualPois = createPoiListFromIdList(newTour.selectedPois().idList());
+
+        Tour createdTour = new Tour(newTour.name(), newTour.description(), actualPois, newTour.price(),
+                true);
+
+        associateTourToPoiList(createdTour, actualPois);
 
         repository.save(createdTour);
         return createdTour;
+    }
+
+    public Tour editTourById(long id, TourCreateDTO newTour) {
+        Tour target = getTourById(id);
+        List<PointOfInterest> oldPoiList = target.getPois();
+        List<Long> newPoiList = newTour.selectedPois().idList();
+        disassociateRemovedPois(target, oldPoiList, newPoiList);
+
+        target.setName(newTour.name());
+        target.setDescription(newTour.description());
+        target.setPrice(newTour.price());
+        target.setPois(createPoiListFromIdList(newPoiList));
+
+        repository.save(target);
+        return target;
     }
 
     public List<Image> addImagesToTour(long id, List<Image> images) {
