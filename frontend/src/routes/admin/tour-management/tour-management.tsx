@@ -167,10 +167,14 @@ export default function GestionToursPage() {
                                     title={tour.name}
                                     actions={
                                         <>
-                                            <Button as={Link as any} to={`/admin/tours/${tour.id}/editar`}>
+                                            <Link
+                                                className="btn btn-primary"
+                                                to={`/admin/tours/edit/${tour.id}`}
+                                                state={{ tour }}
+                                            >
                                                 <i className="bi bi-pencil me-2" />
                                                 Editar
-                                            </Button>
+                                            </Link>
                                             <Button as={Link as any} to={`/tour/${tour.id}`}>
                                                 <i className="bi bi-eye me-2" />
                                                 Ver detalle

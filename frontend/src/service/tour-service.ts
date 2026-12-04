@@ -87,3 +87,21 @@ export async function uploadTourImages(images: File[], id: number): Promise<Imag
 
     return await response.json();
 }
+
+export async function editTourById(id: number, newTour: TourCreateDTO) {
+    const url = `${API_BASE_URL}/${base_tour_url}/${id}`;
+
+    const response = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        method: "PUT",
+        credentials: "include",
+        body: JSON.stringify(newTour)
+    });
+
+    if (!response.ok) {
+        const errorData = await response.json();
+        throw new ApiError(errorData.message, errorData.status, errorData.error);
+    }
+
+    return await response.json();
+}
