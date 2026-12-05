@@ -874,3 +874,14 @@ frontend/test/
         ├── user-edition-test.tsx
         └── user-panel-test.tsx
 ```
+
+--- 
+
+* **Fecha:** 5/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Reubicar constructor de tours en un componente separado de la ruta
+* **Herramienta:** Chat de Visual Studio Code
+* **Modelo concreto:** GitHub Copilot
+* **Cómo ha sido usada:** Para implementar en frontend la edición de tour, se decide reutilzar el constructor de tours implementado para la creación de los mismos. No obstante, se encontraba directamente implementado en el componente de la ruta de creación de tour. Por lo que se le pide a la IA que lo mueva a un componente separado para que sea fácilmente reutilizable por ambas rutas. Además, la IA implementa también el componente de la ruta `/admin/tours/edit/:id` como contenedor del nuevo componente para editar.
+
+De este modo, la IA crea el fichero `tour-builder.tsx` para mover código a él, y crea e implementa `tour-builder.css` y `edit-tour.tsx`
