@@ -229,6 +229,7 @@ export default function UserManagement() {
                             <UserListItem
                                 userName={user.userName}
                                 avatarSrc={`${base_url}/user/${user.id}/image`}
+                                isAdmin={user.roles.includes("ADMIN")}
                                 actions={
                                     <>
                                         <Button

@@ -5,9 +5,10 @@ interface UserListItemProps {
     userName: string;
     avatarSrc?: string;
     actions?: ReactNode;
+    isAdmin?: boolean;
 }
 
-function UserListItem({ userName, avatarSrc, actions }: UserListItemProps) {
+function UserListItem({ userName, avatarSrc, actions, isAdmin }: UserListItemProps) {
     const [hasError, setHasError] = useState(false);
 
     useEffect(() => {
@@ -27,6 +28,12 @@ function UserListItem({ userName, avatarSrc, actions }: UserListItemProps) {
                 )}
             </div>
             <span className="ot-user-item__name">{userName}</span>
+            {isAdmin && (
+                <span className="ot-user-item__role">
+                    <i className="bi bi-shield-lock-fill" aria-hidden="true" />
+                    Admin
+                </span>
+            )}
             {actions && <div className="ot-user-item__actions">{actions}</div>}
         </div>
     );

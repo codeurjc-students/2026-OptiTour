@@ -6,6 +6,21 @@
     align-items: center;
 }
 
+.ot-profile__role {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid rgba(38, 209, 42, 0.22);
+    border-radius: var(--ot-radius-pill);
+    background-color: var(--ot-primary-soft);
+    color: var(--ot-primary-dark);
+    font-size: 0.85rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
 .ot-my-profile__avatar {
     width: 150px;
     height: 150px;
