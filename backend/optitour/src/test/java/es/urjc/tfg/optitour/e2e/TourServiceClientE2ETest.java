@@ -446,8 +446,7 @@ public class TourServiceClientE2ETest {
                 .until(elementToBeClickable(By.cssSelector(".ot-modal__nav-btn")));
         seeDetailModalButton.click();
 
-        WebElement editedTourTitle = wait
-                .until(visibilityOfElementLocated(By.className("ot-tour-detail__title")));
+        WebElement editedTourTitle = wait.until(visibilityOfElementLocated(By.className("ot-tour-detail__title")));
 
         assertEquals("Edited Tour", editedTourTitle.getText());
     }

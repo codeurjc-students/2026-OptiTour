@@ -242,8 +242,11 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
         void deleteImageFromTourE2ETest() {
                 String adminToken = getAdminAuthToken();
                 long firstId = getFirstId();
-                Tour tour = repository.findById(firstId).orElseThrow();
-                long imageId = tour.getImages().get(0).getId();
+                TourDTO tour = get("/api/v1/tour/" + firstId)
+                                .then()
+                                .statusCode(200)
+                                .extract().as(TourDTO.class);
+                long imageId = tour.images().get(0).id();
 
                 given()
                                 .cookie("AuthToken", adminToken)
@@ -252,8 +255,11 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                                 .then()
                                 .statusCode(204);
 
-                Tour updatedTour = repository.findById(firstId).orElseThrow();
-                assertFalse(updatedTour.getImages().stream().anyMatch(image -> image.getId() == imageId));
+                TourDTO updatedTour = get("/api/v1/tour/" + firstId)
+                                .then()
+                                .statusCode(200)
+                                .extract().as(TourDTO.class);
+                assertFalse(updatedTour.images().stream().anyMatch(image -> image.id() == imageId));
                 assertTrue(imageRepository.findById(imageId).isEmpty());
         }
 
