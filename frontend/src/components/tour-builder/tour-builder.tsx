@@ -16,7 +16,7 @@ import type { TourDTO } from "../../dto/tour-dto";
 import { getPoisByPage } from "../../service/point-of-interest-service";
 import { API_BASE_URL } from "../../service/api-config";
 import { routeSchema } from "../../schemas/route-schema";
-import { uploadTourImages } from "../../service/tour-service";
+import { deleteTourImage, uploadTourImages } from "../../service/tour-service";
 import "./tour-builder.css";
 import type { TourCreateDTO } from "../../dto/tour-create-dto";
 
@@ -124,6 +124,11 @@ export default function TourBuilder({ tour, onSubmit, modal }: TourBuilderProps)
                 price: data.price,
                 selectedPois: { idList: selectedPois.map((poi) => poi.id) }
             });
+
+            const deletedImageIds = tour ? data.deletedImageIds ?? [] : [];
+            await Promise.all(
+                deletedImageIds.map((imageId) => deleteTourImage(response.id, imageId))
+            );
 
             await uploadTourImages(imagesToUpload, response.id);
 

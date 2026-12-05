@@ -8,6 +8,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import es.urjc.tfg.optitour.DTO.TourCreateDTO;
@@ -152,5 +153,15 @@ public class TourService {
         Tour savedTour = repository.save(targetTour);
         int firstNewImageIndex = savedTour.getImages().size() - images.size();
         return new ArrayList<>(savedTour.getImages().subList(firstNewImageIndex, savedTour.getImages().size()));
+    }
+
+    @Transactional
+    public void deleteImageFromTour(long tourId, long imageId) {
+        Tour target = getTourById(tourId);
+        boolean removed = target.getImages().removeIf(image -> image.getId() == imageId);
+
+        if (!removed)
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "No existe ninguna imagen con el id " + imageId + " en el tour " + tourId);
     }
 }

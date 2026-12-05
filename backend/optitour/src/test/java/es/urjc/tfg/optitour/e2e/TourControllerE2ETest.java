@@ -237,6 +237,26 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                 assertEquals(firstId, imageRepository.findById(result[1].id()).orElseThrow().getTour().getId());
         }
 
+        @Test
+        @DisplayName("deleteImageFromTour endpoint should delete image from tour and database, returning 204")
+        void deleteImageFromTourE2ETest() {
+                String adminToken = getAdminAuthToken();
+                long firstId = getFirstId();
+                Tour tour = repository.findById(firstId).orElseThrow();
+                long imageId = tour.getImages().get(0).getId();
+
+                given()
+                                .cookie("AuthToken", adminToken)
+                                .when()
+                                .delete("/api/v1/tour/" + firstId + "/image/" + imageId)
+                                .then()
+                                .statusCode(204);
+
+                Tour updatedTour = repository.findById(firstId).orElseThrow();
+                assertFalse(updatedTour.getImages().stream().anyMatch(image -> image.getId() == imageId));
+                assertTrue(imageRepository.findById(imageId).isEmpty());
+        }
+
         @AfterEach
         void tearDown() {
                 jdbcTemplate.execute("TRUNCATE TABLE tour RESTART IDENTITY CASCADE");

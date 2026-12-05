@@ -159,6 +159,35 @@ public class TourServiceTest {
 	}
 
 	@Test
+	@DisplayName("deleteImageFromTour should remove image from tour")
+	void deleteImageFromTourTest() {
+		Tour targetTour = tours.get(0);
+		Image image = new Image();
+		image.setId(15);
+		image.setTour(targetTour);
+		targetTour.getImages().add(image);
+		when(repositoryMock.findById(targetTour.getId())).thenReturn(Optional.of(targetTour));
+
+		service.deleteImageFromTour(targetTour.getId(), image.getId());
+
+		assertTrue(targetTour.getImages().isEmpty());
+	}
+
+	@Test
+	@DisplayName("deleteImageFromTour should throw when called with incorrect imageId")
+	void deleteImageFromTourIncorrectImageTest() {
+		Tour targetTour = tours.get(0);
+		when(repositoryMock.findById(targetTour.getId())).thenReturn(Optional.of(targetTour));
+
+		ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+				() -> service.deleteImageFromTour(targetTour.getId(), 100));
+
+		assertEquals("404 NOT_FOUND \"No existe ninguna imagen con el id 100 en el tour 0\"",
+				exception.getMessage());
+		verify(repositoryMock, never()).save(targetTour);
+	}
+
+	@Test
 	@DisplayName("createTour should call repository save method")
 	public void createTourTest() {
 		TourCreateDTO newTour = new TourCreateDTO("New Tour", "New tour description", 10.0,

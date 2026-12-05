@@ -1,9 +1,26 @@
 .ot-error-card {
-    color: #dc3545; /* Bootstrap danger red */
-    background-color: #f8d7da; /* Light red background */
-    border: 1px solid #f5c6cb;
-    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    color: #b42332;
+    background-color: #fff1f2;
+    border: 1px solid #fecdd3;
+    border-left: 4px solid #dc3545;
+    padding: 1.1rem 1.25rem;
     margin-bottom: 1rem;
-    border-radius: 0.25rem;
-    font-size: 0.9rem;
+    border-radius: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.ot-error-card__icon {
+    flex: 0 0 auto;
+    margin-top: 0.1rem;
+    color: #dc3545;
+}
+
+.ot-error-card__text {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }

@@ -90,6 +90,12 @@ public class TourController {
         return ResponseEntity.created(location).body(imageMapper.toDTOs(images));
     }
 
+    @DeleteMapping("/{tourId}/image/{imageId}")
+    public ResponseEntity<Void> deleteImageFromTour(@PathVariable long tourId, @PathVariable long imageId) {
+        service.deleteImageFromTour(tourId, imageId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/{id}")
     public TourDTO editTour(@Valid @RequestBody TourCreateDTO newTour, @PathVariable long id) {
         return mapper.toDTO(service.editTourById(id, newTour));
