@@ -80,6 +80,7 @@ public class SecurityConfiguration {
                         .requestMatchers(HttpMethod.PUT, "/point-of-interest/**").hasRole("ADMIN")
                         // Tour endpoints
                         .requestMatchers(HttpMethod.DELETE, "/tour/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/tour/**").hasRole("ADMIN")
                         // Tour creation will be admin-only by the moment.
                         // It will allow users to create tours when prvate tours are implemented in
                         // Phase 4

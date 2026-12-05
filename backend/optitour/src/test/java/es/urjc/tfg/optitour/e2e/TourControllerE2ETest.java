@@ -237,6 +237,32 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                 assertEquals(firstId, imageRepository.findById(result[1].id()).orElseThrow().getTour().getId());
         }
 
+        @Test
+        @DisplayName("deleteImageFromTour endpoint should delete image from tour and database, returning 204")
+        void deleteImageFromTourE2ETest() {
+                String adminToken = getAdminAuthToken();
+                long firstId = getFirstId();
+                TourDTO tour = get("/api/v1/tour/" + firstId)
+                                .then()
+                                .statusCode(200)
+                                .extract().as(TourDTO.class);
+                long imageId = tour.images().get(0).id();
+
+                given()
+                                .cookie("AuthToken", adminToken)
+                                .when()
+                                .delete("/api/v1/tour/" + firstId + "/image/" + imageId)
+                                .then()
+                                .statusCode(204);
+
+                TourDTO updatedTour = get("/api/v1/tour/" + firstId)
+                                .then()
+                                .statusCode(200)
+                                .extract().as(TourDTO.class);
+                assertFalse(updatedTour.images().stream().anyMatch(image -> image.id() == imageId));
+                assertTrue(imageRepository.findById(imageId).isEmpty());
+        }
+
         @AfterEach
         void tearDown() {
                 jdbcTemplate.execute("TRUNCATE TABLE tour RESTART IDENTITY CASCADE");
@@ -310,10 +336,51 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
         @DisplayName("createTour with no admin auth should return 403 status code")
         public void createTourNoAuthE2ETest() {
                 given()
+                                .contentType(ContentType.JSON)
                                 .body(new TourCreateDTO("New tour", "New tour description", 10.0,
                                                 new PointOfInterestIdListDTO(List.of(1L, 2L, 3L))))
                                 .when()
                                 .post("/api/v1/tour/")
+                                .then()
+                                .statusCode(403);
+        }
+
+        @Test
+        @DisplayName("editTour controller should return correct dto object")
+        public void editTourE2ETest() {
+                String adminToken = getAdminAuthToken();
+
+                TourCreateDTO editedTour = new TourCreateDTO("Edited tour", "Edited tour description", 10.0,
+                                new PointOfInterestIdListDTO(List.of(1L, 2L)));
+
+                long firstId = getFirstId();
+
+                TourDTO result = given()
+                                .cookie("AuthToken", adminToken)
+                                .contentType(ContentType.JSON)
+                                .body(editedTour)
+                                .when()
+                                .put("/api/v1/tour/" + firstId)
+                                .then()
+                                .statusCode(200)
+                                .extract().as(TourDTO.class);
+
+                assertNotNull(result);
+                assertEquals(editedTour.name(), result.name());
+                assertEquals(editedTour.description(), result.description());
+                assertEquals(editedTour.price(), result.price());
+                assertEquals(2, result.pois().size());
+        }
+
+        @Test
+        @DisplayName("editTour with no admin auth should return 403 status code")
+        public void editTourNoAuthE2ETest() {
+                given()
+                                .contentType(ContentType.JSON)
+                                .body(new TourCreateDTO("New tour", "New tour description", 10.0,
+                                                new PointOfInterestIdListDTO(List.of(1L, 2L, 3L))))
+                                .when()
+                                .post("/api/v1/tour/" + getFirstId())
                                 .then()
                                 .statusCode(403);
         }

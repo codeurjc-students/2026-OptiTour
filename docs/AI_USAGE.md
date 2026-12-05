@@ -78,7 +78,7 @@ Este documento registra el uso que se le da a diferentes herramientas de intelig
 * **Objetivo:** Configuración de rutas relativas genéricas, pues en el uso anterior la IA configuró el proxy con la ruta "/tour"
 * **Herramienta:** Chat de Visual Studio Code.
 * **Modelo concreto:** GitHub Copilot.
-* **Cómo ha sido usada:** Uso del prompt *«En el futuro habrá más endpoints. ¿No se puede hacer el proxy de una manera más genérica, de modo que pueda usar esa URL sin escribir `localhost` ni tener que hacer un proxy para cada nueva ruta?*, a lo que la IA responde enseñándme a dejar una ruta relativa común en el proxy.
+* **Cómo ha sido usada:** Uso del prompt *«En el futuro habrá más endpoints. ¿No se puede hacer el proxy de una manera más genérica, de modo que pueda usar esa URL sin escribir `localhost` ni tener que hacer un proxy para cada nueva ruta?*, a lo que la IA responde enseñándome a dejar una ruta relativa común en el proxy.
 
 ---
 

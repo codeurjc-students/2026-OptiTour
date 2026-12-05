@@ -59,6 +59,10 @@ public class Tour {
         this.pois = pois;
     }
 
+    public void setPrice(double price) {
+        this.price = price;
+    }
+
     public long getId() {
         return id;
     }

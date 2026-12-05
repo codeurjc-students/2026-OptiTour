@@ -34,6 +34,7 @@ export default [
     ]),
     layout("layouts/protected-layout.tsx", [
         route("/tour-builder", "routes/route-builder/route-builder.tsx"),
+        route("/admin/tours/edit/:id", "routes/admin/edit-tour/edit-tour.tsx"),
     ]),
     layout("layouts/anoymous-layout-nav.tsx", [
         route("/signup", "routes/signup/signup.tsx"),

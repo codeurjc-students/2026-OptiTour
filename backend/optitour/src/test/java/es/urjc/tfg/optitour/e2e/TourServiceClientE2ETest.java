@@ -189,7 +189,8 @@ public class TourServiceClientE2ETest {
                             "INSERT INTO tour (id, name, description, is_public, price) "
                                     + "VALUES (1, 'Madrid, España', 'Descubre la capital de España, sus museos y su vibrante vida nocturna.', TRUE, 0.0)");
                     madridTour = tourRepository.findById(1L)
-                            .orElseThrow(() -> new IllegalStateException("Could not recreate the default Madrid tour."));
+                            .orElseThrow(
+                                    () -> new IllegalStateException("Could not recreate the default Madrid tour."));
                 } else {
                     boolean modified = false;
                     if (!"Madrid, España".equals(madridTour.getName())) {
@@ -399,5 +400,54 @@ public class TourServiceClientE2ETest {
 
         WebElement tourTitle = wait.until(visibilityOfElementLocated(By.className("ot-tour-detail__title")));
         assertEquals(createdTourName, tourTitle.getText());
+    }
+
+    @Test
+    @DisplayName("Checks if tour builder works properly for tour edition")
+    public void editTourClientE2ETest() {
+        driver.get("http://localhost:5173/admin/tours");
+        login("admin@optitour.com", "Admin1234");
+
+        wait.until(visibilityOfElementLocated(By.id("editButton")));
+        List<WebElement> editButtons = driver.findElements(By.id("editButton"));
+        editButtons.get(0).click();
+
+        wait.until(urlToBe("http://localhost:5173/admin/tours/edit/1"));
+        wait.until(visibilityOfElementLocated(By.className("ot-route-builder__remove-btn")));
+        List<WebElement> removeButtons = driver.findElements(By.className("ot-route-builder__remove-btn"));
+
+        for (WebElement removeButton : removeButtons)
+            assertEquals("Quitar del tour", removeButton.getText());
+
+        WebElement calcButton = driver.findElement(By.className("ot-route-builder__calc-btn"));
+        calcButton.click();
+
+        WebElement formTitle = wait.until(visibilityOfElementLocated(By.className("ot-panel-subtitle")));
+        assertEquals("Editando: Madrid, España", formTitle.getText());
+
+        WebElement nameField = driver.findElement(By.id("routeName"));
+        WebElement descField = driver.findElement(By.id("routeDescription"));
+        WebElement priceField = driver.findElement(By.id("routePrice"));
+        WebElement submitButton = driver.findElement(By.className("ot-route-builder__form-submit"));
+
+        assertEquals("Madrid, España", nameField.getAttribute("value"));
+        assertEquals("Descubre la capital de España, sus museos y su vibrante vida nocturna.",
+                descField.getAttribute("value"));
+        assertEquals("0", priceField.getAttribute("value"));
+
+        nameField.clear();
+        nameField.sendKeys("Edited Tour");
+
+        submitButton.click();
+
+        wait.until(urlToBe("http://localhost:5173/admin/tours"));
+
+        WebElement seeDetailModalButton = wait
+                .until(elementToBeClickable(By.cssSelector(".ot-modal__nav-btn")));
+        seeDetailModalButton.click();
+
+        WebElement editedTourTitle = wait.until(visibilityOfElementLocated(By.className("ot-tour-detail__title")));
+
+        assertEquals("Edited Tour", editedTourTitle.getText());
     }
 }

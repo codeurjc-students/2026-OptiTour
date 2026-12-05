@@ -19,18 +19,37 @@ export const routeSchema = z.object({
         (value) => (
             (typeof FileList !== "undefined" && value instanceof FileList) ||
             (Array.isArray(value) && value.every((file) => typeof File !== "undefined" && file instanceof File))
-        ),
-        "Debes seleccionar al menos una imagen"
-    )
-        .refine((files) => files.length > 0, "Debes seleccionar al menos una imagen")
-        .refine(
-            (files) => Array.from(files).every((file) => file.size <= MAX_FILE_SIZE),
-            "Cada imagen debe pesar menos de 15 MB"
         )
-        .refine(
-            (files) => Array.from(files).every((file) =>
-                ACCEPTED_IMAGE_TYPES.includes(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name)
-            ),
-            "Solo se permiten imágenes JPG, PNG o WEBP"
-        ),
+    ).optional(),
+    existingImages: z.array(z.object({ id: z.number() })).optional(),
+    deletedImageIds: z.array(z.number()).optional(),
+}).superRefine((data, ctx) => {
+    const files = data.images ? Array.from(data.images) : [];
+    const existingImageCount = data.existingImages?.length ?? 0;
+
+    if (files.length + existingImageCount === 0) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Debes seleccionar al menos una imagen",
+            path: ["images"],
+        });
+    }
+
+    if (!files.every((file) => file.size <= MAX_FILE_SIZE)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Cada imagen debe pesar menos de 15 MB",
+            path: ["images"],
+        });
+    }
+
+    if (!files.every((file) =>
+        ACCEPTED_IMAGE_TYPES.includes(file.type) || /\.(jpe?g|png|webp)$/i.test(file.name)
+    )) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Solo se permiten imágenes JPG, PNG o WEBP",
+            path: ["images"],
+        });
+    }
 });
