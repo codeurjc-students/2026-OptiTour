@@ -3,6 +3,7 @@ import { Form } from "react-bootstrap";
 import { useFormContext } from "react-hook-form";
 import type z from "zod";
 import type { TourDTO } from "../../dto/tour-dto";
+import type { ImageDTO } from "../../dto/image-dto";
 import { routeSchema } from "../../schemas/route-schema";
 import ImageUploadField from "../image-upload-field/image-upload-field";
 import "./tour-fields-card.css";
@@ -15,20 +16,41 @@ interface TourFieldsCardProps {
 }
 
 export default function TourFieldsCard({ tour }: TourFieldsCardProps) {
+    const [existingImages, setExistingImages] = useState<ImageDTO[]>(tour?.images ?? []);
     const [editedFields, setEditedFields] = useState<Record<string, boolean>>({});
     const {
         formState: { errors },
+        getValues,
         register,
         setValue,
+        trigger,
     } = useFormContext<TourFormInput, undefined, TourFormData>();
 
     const nameRegistration = register("name");
     const descriptionRegistration = register("description");
     const priceRegistration = register("price");
     const imagesRegistration = register("images");
+    register("existingImages");
+    register("deletedImageIds");
 
     function markFieldEdited(fieldName: string) {
         setEditedFields((currentFields) => ({ ...currentFields, [fieldName]: true }));
+    }
+
+    function handleDeleteExistingImage(deleteIndex: number) {
+        const imageToDelete = existingImages[deleteIndex];
+        if (imageToDelete) {
+            const deletedImageIds = getValues("deletedImageIds") ?? [];
+            setValue("deletedImageIds", [...deletedImageIds, imageToDelete.id], { shouldDirty: true });
+        }
+
+        const updatedImages = existingImages.filter((_image, index) => index !== deleteIndex);
+        setExistingImages(updatedImages);
+        setValue("existingImages", updatedImages.length > 0 ? updatedImages : undefined, {
+            shouldDirty: true,
+            shouldValidate: true,
+        });
+        void trigger("images");
     }
 
     return (
@@ -96,13 +118,14 @@ export default function TourFieldsCard({ tour }: TourFieldsCardProps) {
             <ImageUploadField
                 inputId="upload-route-images"
                 inputRegistration={imagesRegistration}
-                existingImages={tour?.images}
+                existingImages={existingImages}
                 onImagesChange={(images) => {
-                    setValue("images", images, {
+                    setValue("images", images.length > 0 ? images : undefined, {
                         shouldDirty: true,
                         shouldValidate: true,
                     });
                 }}
+                onRemoveExistingImage={handleDeleteExistingImage}
                 errorMessage={typeof errors.images?.message === "string" ? errors.images.message : undefined}
                 className="ot-tour-fields-card__field"
             />

@@ -16,14 +16,27 @@ import type { TourDTO } from "../../dto/tour-dto";
 import { getPoisByPage } from "../../service/point-of-interest-service";
 import { API_BASE_URL } from "../../service/api-config";
 import { routeSchema } from "../../schemas/route-schema";
-import { createTour, uploadTourImages } from "../../service/tour-service";
+import { uploadTourImages } from "../../service/tour-service";
 import "./tour-builder.css";
+import type { TourCreateDTO } from "../../dto/tour-create-dto";
 
 type CreateTourInput = z.input<typeof routeSchema>;
 type CreateTourData = z.output<typeof routeSchema>;
 
+interface TourModalState {
+    showModal: boolean;
+    modalTitle: string;
+    modalMessage: string;
+    navButton: boolean;
+    navButtonText: string;
+    navUrl: string;
+    buttonText: string;
+}
+
 interface TourBuilderProps {
     tour?: TourDTO;
+    onSubmit: (body: TourCreateDTO) => Promise<TourDTO>;
+    modal: (response: TourDTO) => TourModalState;
 }
 
 function getVisiblePois(pagePois: PointOfInterestDTO[], tour?: TourDTO) {
@@ -53,7 +66,7 @@ const carIcon = (
     </svg>
 );
 
-export default function TourBuilder({ tour }: TourBuilderProps) {
+export default function TourBuilder({ tour, onSubmit, modal }: TourBuilderProps) {
     const [pois, setPois] = useState<PointOfInterestDTO[]>([]);
     const [isLoading, setIsLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
@@ -73,6 +86,7 @@ export default function TourBuilder({ tour }: TourBuilderProps) {
             name: tour.name,
             description: tour.description,
             price: tour.price.toString(),
+            existingImages: tour.images,
         } : undefined,
     });
     const {
@@ -100,13 +114,11 @@ export default function TourBuilder({ tour }: TourBuilderProps) {
         }
     }
 
-    async function handleCreateTour(data: CreateTourData) {
-        if (tour) return;
-
+    async function handleSubmitButton(data: CreateTourData) {
         setIsSubmitLoading(true);
         try {
             const imagesToUpload = data.images ? Array.from(data.images) : [];
-            const response = await createTour({
+            const response = await onSubmit({
                 name: data.name,
                 description: data.description,
                 price: data.price,
@@ -116,15 +128,7 @@ export default function TourBuilder({ tour }: TourBuilderProps) {
             await uploadTourImages(imagesToUpload, response.id);
 
             navigate("/admin/tours", {
-                state: {
-                    showModal: true,
-                    modalTitle: "Tour creado",
-                    modalMessage: `Se ha creado el siguiente tour:\n ${response.name}\n ¿Quieres ver su detalle?`,
-                    navButton: true,
-                    navButtonText: "Sí, ver detalle",
-                    navUrl: `/tour/${response.id}`,
-                    buttonText: "No, volver al panel",
-                }
+                state: modal(response)
             });
         }
         catch (err) {
@@ -192,9 +196,7 @@ export default function TourBuilder({ tour }: TourBuilderProps) {
                                 <Form
                                     noValidate
                                     className="ot-route-builder__form"
-                                    onSubmit={tour
-                                        ? (event) => event.preventDefault()
-                                        : handleFormSubmit(handleCreateTour)}
+                                    onSubmit={handleFormSubmit(handleSubmitButton)}
                                 >
                                     <TourFieldsCard tour={tour} />
 
@@ -210,7 +212,7 @@ export default function TourBuilder({ tour }: TourBuilderProps) {
                                             className="ot-route-builder__form-submit"
                                             disabled={!tour && (!isValid || isSubmitLoading)}
                                         >
-                                            {tour ? "Editar Tour" : isSubmitLoading ? "Creando tour..." : "Crear tour"}
+                                            {tour ? "Editar Tour" : isSubmitLoading ? tour ? "Editando Tour..." : "Creando tour..." : "Crear tour"}
                                         </Button>
                                     </div>
                                 </Form>
