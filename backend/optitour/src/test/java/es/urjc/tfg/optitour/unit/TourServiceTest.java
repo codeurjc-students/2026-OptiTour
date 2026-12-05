@@ -270,4 +270,82 @@ public class TourServiceTest {
 				"404 NOT_FOUND \"No existe ningún punto de interés con el ID 4.\"",
 				e.getMessage());
 	}
+
+	@Test
+	@DisplayName("editTourById should change data in a tour")
+	public void editTourByIdTest() {
+		when(repositoryMock.findById(0)).thenReturn(Optional.of(tours.get(0)));
+		when(poiRepositoryMock.findById(1)).thenReturn(Optional.of(pois.get(0)));
+		when(poiRepositoryMock.findById(2)).thenReturn(Optional.of(pois.get(1)));
+
+		TourCreateDTO edited = new TourCreateDTO("Edited tour", "Edited tour description", 100.0,
+				new PointOfInterestIdListDTO(List.of(1L, 2L)));
+
+		Tour result = service.editTourById(0, edited);
+
+		assertNotNull(result);
+		assertEquals(edited.name(), result.getName());
+		assertEquals(edited.description(), result.getDescription());
+		assertEquals(edited.price(), result.getPrice());
+		assertEquals(2, result.getPois().size());
+
+		verify(repositoryMock).save(any(Tour.class));
+	}
+
+	@Test
+	@DisplayName("editTourById should throw if called with incorrect id")
+	public void editTourByIdIncorrectIdTest() {
+		ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+			service.editTourById(0, new TourCreateDTO("Edited tour", "Edited tour description", 100.0,
+					new PointOfInterestIdListDTO(List.of(1L, 2L))));
+		});
+
+		assertEquals(
+				"404 NOT_FOUND \"No existe ningún tour con el ID 0.\"",
+				e.getMessage());
+	}
+
+	@Test
+	@DisplayName("editTourById should throw if called with pois from different cities")
+	public void editTourByIdDifferentCitiesTest() {
+		TourCreateDTO editedTour = new TourCreateDTO("Edited tour", "Edited tour description", 100.0,
+				new PointOfInterestIdListDTO(List.of(1L, 2L, 3L)));
+
+		PointOfInterest differentPoi = new PointOfInterest("Test POI " + 3, "Test desc " + 3, "Other city",
+				"TestAddress",
+				"TestCoords");
+		differentPoi.setId(4);
+
+		when(repositoryMock.findById(0)).thenReturn(Optional.of(tours.get(0)));
+		when(poiRepositoryMock.findById(1)).thenReturn(Optional.of(pois.get(0)));
+		when(poiRepositoryMock.findById(2)).thenReturn(Optional.of(pois.get(1)));
+		when(poiRepositoryMock.findById(3)).thenReturn(Optional.of(differentPoi));
+
+		ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+			service.editTourById(0, editedTour);
+		});
+
+		assertEquals(
+				"400 BAD_REQUEST \"Sólo se pueden seleccionar puntos de interés dentro de una misma ciudad.\"",
+				e.getMessage());
+	}
+
+	@Test
+	@DisplayName("editTourById should throw if called with incorrect poi ids")
+	public void editTourByIdIncorrectPoiIdTest() {
+		TourCreateDTO editedTour = new TourCreateDTO("Edited tour", "Edited tour description", 10.0,
+				new PointOfInterestIdListDTO(List.of(1L, 2L, 4L)));
+
+		when(repositoryMock.findById(0)).thenReturn(Optional.of(tours.get(0)));
+		when(poiRepositoryMock.findById(1)).thenReturn(Optional.of(pois.get(0)));
+		when(poiRepositoryMock.findById(2)).thenReturn(Optional.of(pois.get(1)));
+
+		ResponseStatusException e = assertThrows(ResponseStatusException.class, () -> {
+			service.editTourById(0, editedTour);
+		});
+
+		assertEquals(
+				"404 NOT_FOUND \"No existe ningún punto de interés con el ID 4.\"",
+				e.getMessage());
+	}
 }

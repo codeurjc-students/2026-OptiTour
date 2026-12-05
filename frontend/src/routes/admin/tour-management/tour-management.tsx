@@ -171,6 +171,7 @@ export default function GestionToursPage() {
                                                 className="btn btn-primary"
                                                 to={`/admin/tours/edit/${tour.id}`}
                                                 state={{ tour }}
+                                                id="editButton"
                                             >
                                                 <i className="bi bi-pencil me-2" />
                                                 Editar
