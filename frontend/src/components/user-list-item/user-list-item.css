@@ -39,6 +39,22 @@
     min-width: 0;
 }
 
+.ot-user-item__role {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-shrink: 0;
+    border: 1px solid rgba(38, 209, 42, 0.22);
+    border-radius: var(--ot-radius-pill);
+    padding: 0.3rem 0.7rem;
+    background-color: var(--ot-primary-soft);
+    color: var(--ot-primary-dark);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+}
+
 .ot-user-item__actions {
     display: flex;
     gap: 0.5rem;

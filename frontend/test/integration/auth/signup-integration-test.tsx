@@ -7,7 +7,7 @@ import Signup from "../../../src/routes/signup/signup";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@testing-library/jest-dom/vitest";
-import { loginAs } from "../integration-test-setup";
+import { loginAs, registerTestUserCleanup } from "../integration-test-setup";
 
 test("Checks if signup service connects to real REST API and creates a user", async () => {
     const unique = Date.now().toString().slice(-6);
@@ -18,6 +18,7 @@ test("Checks if signup service connects to real REST API and creates a user", as
         password: "Demo1234"
     };
 
+    registerTestUserCleanup([newUser.email], [newUser.password]);
     const response = await service.signup(newUser);
 
     expect(response).toBeDefined();
@@ -37,6 +38,7 @@ test("Checks if create admin account service connects to real REST API and creat
         password: "Demo1234"
     };
 
+    registerTestUserCleanup([newUser.email], [newUser.password]);
     const response = await service.createAdminAccount(newUser);
 
     expect(response).toBeDefined();

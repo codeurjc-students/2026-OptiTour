@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@testing-library/jest-dom/vitest";
 import EditPassword from "../../../src/routes/my-profile/edit-password";
-import { loginAs } from "../integration-test-setup";
+import { loginAs, registerTestUserCleanup } from "../integration-test-setup";
 
 vi.mock('zustand/middleware', () => ({
     persist: (config: any) => config
@@ -32,6 +32,7 @@ test('Checks if password edition is correct', async () => {
         password: "Demo1234"
     };
 
+    registerTestUserCleanup([tempUser.email], [tempUser.password, "Edited1234"]);
     await service.signup(tempUser);
     await loginAs(tempUser.email, tempUser.password);
 

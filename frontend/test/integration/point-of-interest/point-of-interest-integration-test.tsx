@@ -1,16 +1,20 @@
 // @ts-ignore
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
 
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { expect, test } from "vitest";
 import '@testing-library/jest-dom/vitest';
 import PointOfInterestDetail from '../../../src/routes/point-of-interest-detail/point-of-interest-detail';
-import { loginAs } from "../integration-test-setup";
+import { loginAs, registerTestPoiCleanup, registerTestPoiRestore } from "../integration-test-setup";
 import POIManagement from "../../../src/routes/admin/poi-management/poi-management";
 import CreatePointOfInterest from "../../../src/routes/admin/create-poi/create-poi";
 import POIEdition from "../../../src/routes/admin/edit-poi/edit-poi";
-import { editPoiById, getPoisByPage } from "../../../src/service/point-of-interest-service";
+import {
+    createPoi,
+    getPoiById,
+    getPoisByPage
+} from "../../../src/service/point-of-interest-service";
 
 function renderPoiCreationForm() {
     render(
@@ -95,18 +99,46 @@ test('Checks if pois are loaded correclty from API', async () => {
 test('Checks if poi is delete from database correctly', async () => {
     await loginAs("admin@optitour.com", "Admin1234");
 
+    const testPoi = await createPoi({
+        name: `Test POI ${Date.now()}`,
+        description: "Temporary POI created by the frontend integration test.",
+        city: "Test city",
+        address: "Test address",
+        coords: "1.11111,1.11111"
+    });
+    registerTestPoiCleanup(testPoi.id);
+
+    const firstPage = await getPoisByPage(0, 10);
+    let targetPage = -1;
+    for (let pageNumber = 0; pageNumber < firstPage.page.totalPages; pageNumber++) {
+        const page = pageNumber === 0
+            ? firstPage
+            : await getPoisByPage(pageNumber, 10);
+        if (page.content.some((poi: { id: number }) => poi.id === testPoi.id)) {
+            targetPage = pageNumber;
+            break;
+        }
+    }
+    if (targetPage < 0) {
+        throw new Error(`Could not find newly created POI ${testPoi.id} in the paginated list.`);
+    }
+
     render(
         <MemoryRouter>
             <POIManagement />
         </MemoryRouter>
     );
 
-    const allDetailButtons = await screen.findAllByRole('button', { name: "Ver detalle" });
-    const targetUrl = allDetailButtons[0].getAttribute('href')!;
+    if (targetPage > 0) {
+        fireEvent.click(await screen.findByRole("button", { name: `Página ${targetPage + 1}` }));
+    }
 
-    const allDeleteButtons = await screen.findAllByRole('button', { name: "Eliminar" });
-    const firstDeleteButton = allDeleteButtons[0];
-    fireEvent.click(firstDeleteButton);
+    const testPoiTitle = await screen.findByText(testPoi.name);
+    const testPoiCard = testPoiTitle.closest<HTMLElement>(".ot-poi-list-item");
+    if (!testPoiCard) {
+        throw new Error(`Could not find the list item for POI ${testPoi.id}.`);
+    }
+    fireEvent.click(within(testPoiCard).getByRole("button", { name: "Eliminar" }));
 
     const confirmButton = await screen.findByRole('button', { name: "Sí, borrar" });
     fireEvent.click(confirmButton);
@@ -116,7 +148,7 @@ test('Checks if poi is delete from database correctly', async () => {
     cleanup();
 
     render(
-        <MemoryRouter initialEntries={[targetUrl]}>
+        <MemoryRouter initialEntries={[`/point-of-interest/${testPoi.id}`]}>
             <Routes>
                 <Route path="/point-of-interest/:id" element={<PointOfInterestDetail />} />
             </Routes>
@@ -157,9 +189,14 @@ test('Checks if repeated name error card shows in edit poi form', async () => {
 test('Checks if poi editing workflow works properly', async () => {
     await loginAs("admin@optitour.com", "Admin1234");
 
-    const poisResponse = await getPoisByPage(0, 5);
-    const targetPoi = poisResponse.content[0];
-    const originalName = targetPoi.name;
+    const targetPoi = await getPoiById(1);
+    registerTestPoiRestore(targetPoi.id, {
+        name: targetPoi.name,
+        description: targetPoi.description,
+        city: targetPoi.city,
+        address: targetPoi.address,
+        coords: targetPoi.coords
+    });
 
     render(
         <MemoryRouter initialEntries={[`/admin/poi/edit/${targetPoi.id}`]}>
@@ -178,15 +215,6 @@ test('Checks if poi editing workflow works properly', async () => {
 
     const modalTitle = await screen.findByText("Punto de interés editado");
     expect(modalTitle).toBeInTheDocument();
-
-    // Restauramos el nombre original para no alterar los demás tests
-    await editPoiById(targetPoi.id, {
-        name: originalName,
-        description: targetPoi.description,
-        city: targetPoi.city,
-        address: targetPoi.address,
-        coords: targetPoi.coords
-    });
 });
 
 // ------------------ Field Validation Tests --------------------------------

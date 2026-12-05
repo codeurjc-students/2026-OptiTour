@@ -9,6 +9,12 @@ export interface profileProps {
 export default function Profile({ user }: profileProps) {
     return (
         <>
+            {user.roles.includes("ADMIN") && (
+                <span className="ot-profile__role">
+                    <i className="bi bi-shield-lock-fill" aria-hidden="true" />
+                    Admin
+                </span>
+            )}
             <ProfileImage userId={user.id} />
             <h2 className="ot-my-profile__name">{user!.userName}</h2>
             <dl className="ot-my-profile__data">

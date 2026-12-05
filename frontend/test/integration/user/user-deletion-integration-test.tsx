@@ -4,7 +4,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@testing-library/jest-dom/vitest";
 import DeleteProfile from "../../../src/routes/my-profile/delete-profile";
-import { loginAs } from "../integration-test-setup";
+import { loginAs, registerTestUserCleanup } from "../integration-test-setup";
 
 vi.mock('zustand/middleware', () => ({
     persist: (config: any) => config
@@ -33,6 +33,7 @@ test("Filling form with correct data should delete logged user", async () => {
         password: "Demo1234"
     };
 
+    registerTestUserCleanup([tempUser.email], [tempUser.password]);
     await service.signup(tempUser);
     await loginAs(tempUser.email, tempUser.password);
 
@@ -73,6 +74,7 @@ test("Filling form with incorrect pass should delete logged user", async () => {
         password: "Demo1234"
     };
 
+    registerTestUserCleanup([tempUser.email], [tempUser.password]);
     await service.signup(tempUser);
     await loginAs(tempUser.email, tempUser.password);
 
