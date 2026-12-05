@@ -5,7 +5,7 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import "@testing-library/jest-dom/vitest";
 import EditProfile from "../../../src/routes/my-profile/edit-profile";
 import MyProfile from "../../../src/routes/my-profile/my-profile";
-import { loginAs } from "../integration-test-setup";
+import { loginAs, registerTestUserCleanup } from "../integration-test-setup";
 
 vi.mock('zustand/middleware', () => ({
     persist: (config: any) => config
@@ -35,6 +35,7 @@ test('Checks if user edition is correct', async () => {
     const updatedEmail = `updated_${unique}@example.com`;
     const updatedUserName = `updated_${unique}`;
 
+    registerTestUserCleanup([tempUser.email, updatedEmail], [tempUser.password]);
     await service.signup(tempUser);
     await loginAs(tempUser.email, tempUser.password);
 

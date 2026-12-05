@@ -2,6 +2,10 @@
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
+## Integration test data
+
+Frontend integration tests use the running API. Tests that create records or edit existing ones must register cleanup actions through `test/integration/integration-test-setup.ts`; these actions run after each test, including when an assertion fails. Prefer deleting only the record created by the test and restoring the original values of any existing records it changes.
+
 Currently, two official plugins are available:
 
 - [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)

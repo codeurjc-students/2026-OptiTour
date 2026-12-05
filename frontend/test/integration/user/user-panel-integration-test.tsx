@@ -3,7 +3,8 @@ import { fireEvent, render, screen, waitForElementToBeRemoved, within } from "@t
 import { MemoryRouter } from "react-router-dom";
 import "@testing-library/jest-dom/vitest";
 import UserManagement from "../../../src/routes/admin/user-management/user-management";
-import { loginAs } from "../integration-test-setup";
+import { getPagedUsers } from "../../../src/service/user-service";
+import { loginAs, preserveUserBanState } from "../integration-test-setup";
 
 test('Shows spinner while fetching from API. Then, renders user panel', async () => {
     // First of all, it's necessary to be logged as admin
@@ -33,6 +34,13 @@ test('Shows spinner while fetching from API. Then, renders user panel', async ()
 
 test('Checks if block button works properly', async () => {
     await loginAs("admin@optitour.com", "Admin1234");
+
+    const users = await getPagedUsers(0, 100);
+    const laura = users.content.find((user: { userName: string }) => user.userName === "Laura Martínez");
+    if (!laura) {
+        throw new Error("Could not find Laura Martínez for the ban test.");
+    }
+    await preserveUserBanState(laura.id, true);
 
     render(
         <MemoryRouter>
@@ -68,7 +76,7 @@ test('Checks if front forbides admins to block themselves', async () => {
         </MemoryRouter>
     );
 
-    const adminName = await screen.findByText("Admin");
+    const adminName = await screen.findByText("Admin", { selector: ".ot-user-item__name" });
     const adminCard = adminName.closest(".ot-user-item") as HTMLElement;
 
     const blockButton = within(adminCard).getByRole('button', { name: /Bloquear/i });

@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { expect, test } from "vitest";
 import "@testing-library/jest-dom/vitest";
@@ -20,7 +20,7 @@ test("Checks if editing a tour loads its data into the form", async () => {
         throw new Error("No tour with points of interest and images was available for editing");
     }
 
-    render(
+    const { container } = render(
         <MemoryRouter initialEntries={["/admin/tours"]}>
             <Routes>
                 <Route path="/admin/tours" element={<TourManagement />} />
@@ -29,12 +29,15 @@ test("Checks if editing a tour loads its data into the form", async () => {
         </MemoryRouter>
     );
 
-    const tourListItem = await screen.findByText(targetTour.name).then((title) =>
-        title.closest<HTMLElement>(".ot-tour-list-item")
-    );
-    if (!tourListItem) {
-        throw new Error(`Could not find the tour list item for ${targetTour.name}`);
-    }
+    const tourListItem = await waitFor(() => {
+        const item = container
+            .querySelector<HTMLAnchorElement>(`a[href="/admin/tours/edit/${targetTour.id}"]`)
+            ?.closest<HTMLElement>(".ot-tour-list-item");
+        if (!item) {
+            throw new Error(`Could not find the tour list item for id ${targetTour.id}`);
+        }
+        return item;
+    });
     fireEvent.click(within(tourListItem).getByRole("link", { name: "Editar" }));
 
     expect(await screen.findByText(`Editando tour: ${targetTour.name}`)).toBeInTheDocument();
