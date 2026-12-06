@@ -330,10 +330,15 @@ public class TourServiceClientE2ETest {
 
     @Test
     @DisplayName("Checks if tour deletion workflow works properly")
-    public void delteTourClientE2ETest() {
+    public void delteTourClientE2ETest() throws Exception {
         String testTourName = "Test tour deletion " + System.currentTimeMillis();
-        tourRepository.saveAndFlush(new Tour(testTourName, "Tour created for the deletion E2E test.",
-                new ArrayList<>(), 0.0, true));
+        Tour createdTour = new Tour(testTourName, "Tour created for the deletion E2E test.",
+                new ArrayList<>(), 0.0, true);
+        Image testImage = new Image();
+        testImage.setImageFile(new javax.sql.rowset.serial.SerialBlob(new byte[] { 1, 2, 3 }));
+        testImage.setTour(createdTour);
+        createdTour.getImages().add(testImage);
+        tourRepository.saveAndFlush(createdTour);
 
         driver.get("http://localhost:5173/admin/tours");
         login("admin@optitour.com", "Admin1234");

@@ -94,16 +94,22 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                         Tour tour = new Tour(name, desc);
                         List<PointOfInterest> pois = new ArrayList<>();
                         for (int j = 0; j < 3; j++) {
-                                pois.add(poiRepository.save(
-                                                new PointOfInterest("Test POI " + j, "Test desc " + j, "Test city",
-                                                                "TestAddress", "TestCoords")));
+                                PointOfInterest poi = new PointOfInterest("Test POI " + j, "Test desc " + j,
+                                                "Test city", "TestAddress", "TestCoords");
+                                Image poiImage = new Image();
+                                poiImage.setImageFile(new SerialBlob(new byte[] { 1, 2, 3 }));
+                                poiImage.setPoi(poi);
+                                poi.getImages().add(poiImage);
+                                pois.add(poiRepository.save(poi));
                         }
                         tour.setPois(pois);
 
-                        Image image = new Image();
-                        image.setImageFile(new SerialBlob(new byte[] { 1, 2, 3 }));
-                        image.setTour(tour);
-                        tour.getImages().add(image);
+                        for (int imageIndex = 0; imageIndex < 2; imageIndex++) {
+                                Image image = new Image();
+                                image.setImageFile(new SerialBlob(new byte[] { 1, 2, 3 }));
+                                image.setTour(tour);
+                                tour.getImages().add(image);
+                        }
 
                         repository.save(tour);
                 }
@@ -211,6 +217,35 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                 assertEquals("Created tour", result.name());
                 assertEquals(12.5, result.price());
                 assertTrue(result.images().isEmpty());
+
+                get("/api/v1/tour/" + result.id())
+                                .then()
+                                .statusCode(404);
+
+                List<Long> visibleTourIdsOnPoi = get("/api/v1/point-of-interest/" + poiId)
+                                .then()
+                                .statusCode(200)
+                                .extract().jsonPath().getList("tours.id", Long.class);
+                assertFalse(visibleTourIdsOnPoi.contains(result.id()));
+
+                List<Long> visibleTourIds = get("/api/v1/tour/?page=0&size=100")
+                                .then()
+                                .statusCode(200)
+                                .extract().jsonPath().getList("content.id", Long.class);
+                assertFalse(visibleTourIds.contains(result.id()));
+
+                given()
+                                .cookie("AuthToken", adminToken)
+                                .multiPart("file", "cover.jpg", new byte[] { 4, 5, 6 }, "image/jpeg")
+                                .when()
+                                .post("/api/v1/tour/" + result.id() + "/image")
+                                .then()
+                                .statusCode(201);
+
+                get("/api/v1/tour/" + result.id())
+                                .then()
+                                .statusCode(200)
+                                .body("images", hasSize(1));
         }
 
         @Test

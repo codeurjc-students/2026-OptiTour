@@ -54,7 +54,9 @@ public class TourServiceTest {
 		tours = new ArrayList<>();
 
 		for (int i = 0; i < 3; i++) {
-			tours.add(new Tour("Test tour " + i, "Test desc " + i));
+			Tour tour = new Tour("Test tour " + i, "Test desc " + i);
+			tour.getImages().add(new Image());
+			tours.add(tour);
 		}
 
 		pois = new ArrayList<>();
@@ -62,6 +64,7 @@ public class TourServiceTest {
 		for (int i = 0; i < 3; i++) {
 			PointOfInterest newPoi = new PointOfInterest("Test POI " + i, "Test desc " + i, "Test city", "TestAddress",
 					"TestCoords");
+			newPoi.getImages().add(new Image());
 			newPoi.setId(i + 1);
 			newPoi.setTours(tours);
 			pois.add(newPoi);
@@ -73,7 +76,7 @@ public class TourServiceTest {
 	@DisplayName("getPagedTours method should return the requested page")
 	void getPagedToursTest() {
 		PageRequest pageRequest = PageRequest.of(0, 2);
-		when(repositoryMock.findAll(pageRequest))
+		when(repositoryMock.findAllWithImages(pageRequest))
 				.thenReturn(new PageImpl<>(tours.subList(0, 2), pageRequest, tours.size()));
 
 		Page<Tour> result = service.getPagedTours(pageRequest);
@@ -81,7 +84,7 @@ public class TourServiceTest {
 		assertEquals(2, result.getContent().size());
 		assertEquals(3, result.getTotalElements());
 		assertEquals("Test tour 0", result.getContent().get(0).getName());
-		verify(repositoryMock).findAll(pageRequest);
+		verify(repositoryMock).findAllWithImages(pageRequest);
 	}
 
 	@Test
@@ -162,15 +165,37 @@ public class TourServiceTest {
 	@DisplayName("deleteImageFromTour should remove image from tour")
 	void deleteImageFromTourTest() {
 		Tour targetTour = tours.get(0);
+		targetTour.getImages().clear();
+		Image image = new Image();
+		image.setId(15);
+		image.setTour(targetTour);
+		Image remainingImage = new Image();
+		remainingImage.setId(16);
+		remainingImage.setTour(targetTour);
+		targetTour.getImages().addAll(List.of(image, remainingImage));
+		when(repositoryMock.findById(targetTour.getId())).thenReturn(Optional.of(targetTour));
+
+		service.deleteImageFromTour(targetTour.getId(), image.getId());
+
+		assertEquals(List.of(remainingImage), targetTour.getImages());
+	}
+
+	@Test
+	@DisplayName("deleteImageFromTour should not remove the last image")
+	void deleteLastImageFromTourTest() {
+		Tour targetTour = tours.get(0);
+		targetTour.getImages().clear();
 		Image image = new Image();
 		image.setId(15);
 		image.setTour(targetTour);
 		targetTour.getImages().add(image);
 		when(repositoryMock.findById(targetTour.getId())).thenReturn(Optional.of(targetTour));
 
-		service.deleteImageFromTour(targetTour.getId(), image.getId());
+		ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+				() -> service.deleteImageFromTour(targetTour.getId(), image.getId()));
 
-		assertTrue(targetTour.getImages().isEmpty());
+		assertEquals("400 BAD_REQUEST \"El tour debe conservar al menos una imagen.\"", exception.getMessage());
+		assertEquals(List.of(image), targetTour.getImages());
 	}
 
 	@Test
@@ -238,6 +263,7 @@ public class TourServiceTest {
 				"TestAddress",
 				"TestCoords");
 		differentPoi.setId(4);
+		differentPoi.getImages().add(new Image());
 
 		when(repositoryMock.findByName("New Tour")).thenReturn(Optional.empty());
 		when(poiRepositoryMock.findById(1)).thenReturn(Optional.of(pois.get(0)));
@@ -269,6 +295,24 @@ public class TourServiceTest {
 		assertEquals(
 				"404 NOT_FOUND \"No existe ningún punto de interés con el ID 4.\"",
 				e.getMessage());
+	}
+
+	@Test
+	@DisplayName("createTour should reject POIs without images")
+	void createTourWithPoiWithoutImagesTest() {
+		TourCreateDTO newTour = new TourCreateDTO("New tour", "New tour description", 10.0,
+				new PointOfInterestIdListDTO(List.of(4L)));
+		PointOfInterest pendingPoi = new PointOfInterest("Pending POI", "Description", "Test city", "Address",
+				"Coords");
+		pendingPoi.setId(4);
+		when(repositoryMock.findByName("New tour")).thenReturn(Optional.empty());
+		when(poiRepositoryMock.findById(4)).thenReturn(Optional.of(pendingPoi));
+
+		ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+				() -> service.createTour(newTour));
+
+		assertEquals("400 BAD_REQUEST \"El punto de interés con ID 4 debe tener al menos una imagen.\"",
+				exception.getMessage());
 	}
 
 	@Test
@@ -315,6 +359,7 @@ public class TourServiceTest {
 				"TestAddress",
 				"TestCoords");
 		differentPoi.setId(4);
+		differentPoi.getImages().add(new Image());
 
 		when(repositoryMock.findById(0)).thenReturn(Optional.of(tours.get(0)));
 		when(poiRepositoryMock.findById(1)).thenReturn(Optional.of(pois.get(0)));

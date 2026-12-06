@@ -9,6 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.sql.SQLException;
+
+import javax.sql.rowset.serial.SerialBlob;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -27,6 +30,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import es.urjc.tfg.optitour.BaseIntegrationTest;
 import es.urjc.tfg.optitour.DTO.PointOfInterestIdListDTO;
 import es.urjc.tfg.optitour.DTO.TourCreateDTO;
+import es.urjc.tfg.optitour.model.Image;
 import es.urjc.tfg.optitour.model.PointOfInterest;
 import es.urjc.tfg.optitour.model.Tour;
 import es.urjc.tfg.optitour.repository.PointOfInterestRepository;
@@ -60,7 +64,7 @@ public class TourServiceIntegrationTest extends BaseIntegrationTest {
 
     @BeforeEach // Given: We have a testcontainers database running in docker envoronment with
                 // some sample data:
-    public void initSampleData() {
+    public void initSampleData() throws SQLException {
         // If in future we add more test, they'll use the same container. It's necessary
         // to delete data before each test
         repository.deleteAll();
@@ -78,10 +82,18 @@ public class TourServiceIntegrationTest extends BaseIntegrationTest {
                 PointOfInterest poi = new PointOfInterest("Test POI " + j, "Test desc " + j, "Test city",
                         "TestAddress", "TestCoords");
                 poi.setTours(new ArrayList<>());
+                Image poiImage = new Image();
+                poiImage.setImageFile(new SerialBlob(new byte[] { 1, 2, 3 }));
+                poiImage.setPoi(poi);
+                poi.getImages().add(poiImage);
                 pois.add(poiRepository.save(poi));
             }
 
             tour.setPois(pois);
+            Image tourImage = new Image();
+            tourImage.setImageFile(new SerialBlob(new byte[] { 1, 2, 3 }));
+            tourImage.setTour(tour);
+            tour.getImages().add(tourImage);
             service.saveTour(tour);
         }
     }
