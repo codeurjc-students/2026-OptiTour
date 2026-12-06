@@ -15,6 +15,15 @@
     margin-bottom: 0;
 }
 
+.ot-create-poi__map {
+    height: 300px;
+    margin-top: 1.5rem;
+}
+
+.ot-create-poi__map .ot-map {
+    min-height: 0;
+}
+
 .ot-create-poi__field label {
     font-weight: 600;
     margin-bottom: 0.4rem;
@@ -24,5 +33,9 @@
     .ot-poi-fields,
     .ot-create-poi__card {
         padding: 1.25rem;
+    }
+
+    .ot-create-poi__map {
+        height: 260px;
     }
 }

@@ -5,6 +5,7 @@ import { useFormContext } from 'react-hook-form';
 import type { PointOfInterestDTO } from '../../dto/point-of-interest-dto';
 import type { ImageDTO } from '../../dto/image-dto';
 import ImageUploadField from '../image-upload-field/image-upload-field';
+import InteractiveMap from '../interactive-map/interactive-map';
 
 export interface PoiFieldsCardProps {
     poi?: PointOfInterestDTO;
@@ -32,6 +33,20 @@ export default function PoiFieldsCard({ poi }: PoiFieldsCardProps) {
     const imagesRegistration = register("images");
     register("existingImages");
     register("deletedImageIds");
+
+    const latitude = getValues("lat") ?? poi?.coords.split(",")[0] ?? "";
+    const longitude = getValues("lng") ?? poi?.coords.split(",")[1] ?? "";
+    const mapPoi: PointOfInterestDTO = {
+        id: poi?.id ?? 0,
+        name: poi?.name ?? "",
+        description: poi?.description ?? "",
+        city: poi?.city ?? "",
+        address: poi?.address ?? "",
+        coords: `${latitude},${longitude}`,
+        tours: poi?.tours ?? [],
+        images: poi?.images ?? [],
+        createdAt: poi?.createdAt ?? "",
+    };
 
     function markFieldEdited(fieldName: string) {
         setEditedFields((currentFields) => ({ ...currentFields, [fieldName]: true }));
@@ -177,7 +192,7 @@ export default function PoiFieldsCard({ poi }: PoiFieldsCardProps) {
                             }}
                             isInvalid={editedFields.lat && !!errors.lat}
                             isValid={editedFields.lat && !errors.lat}
-                            defaultValue={(poi as any)?.lat ?? poi?.coords?.split(',')[0]}
+                            defaultValue={poi?.coords.split(',')[0]}
                         />
                         <Form.Control.Feedback type="invalid">
                             {errors.lat?.message as string}
@@ -197,7 +212,7 @@ export default function PoiFieldsCard({ poi }: PoiFieldsCardProps) {
                             }}
                             isInvalid={editedFields.lng && !!errors.lng}
                             isValid={editedFields.lng && !errors.lng}
-                            defaultValue={(poi as any)?.lng ?? poi?.coords?.split(',')[1]}
+                            defaultValue={poi?.coords.split(',')[1]}
                         />
                         <Form.Control.Feedback type="invalid">
                             {errors.lng?.message as string}
@@ -205,8 +220,9 @@ export default function PoiFieldsCard({ poi }: PoiFieldsCardProps) {
                     </Form.Group>
                 </Col>
             </Row>
+            <div className="ot-create-poi__map">
+                <InteractiveMap pois={[mapPoi]} />
+            </div>
         </Card>
     );
 }
-
-export { PoiFieldsCard };

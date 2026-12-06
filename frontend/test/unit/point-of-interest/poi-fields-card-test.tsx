@@ -31,7 +31,7 @@ function Wrapper({ poi }: { poi?: PointOfInterestDTO }) {
 }
 
 test("PoiFieldsCard renders empty fields when no POI is provided (creation mode)", () => {
-    render(<Wrapper />);
+    const { container } = render(<Wrapper />);
 
     expect(screen.getByLabelText("Nombre del punto de interés")).toHaveValue("");
     expect(screen.getByLabelText("Descripción")).toHaveValue("");
@@ -40,6 +40,7 @@ test("PoiFieldsCard renders empty fields when no POI is provided (creation mode)
     expect(screen.getByLabelText("Latitud")).toHaveValue("");
     expect(screen.getByLabelText("Longitud")).toHaveValue("");
     expect(screen.getByText("Subir imágenes")).toBeInTheDocument();
+    expect(container.querySelector(".leaflet-marker-icon")).not.toBeInTheDocument();
 });
 
 test("PoiFieldsCard renders populated fields and existing images when POI is provided (edition mode)", async () => {
@@ -54,7 +55,7 @@ test("PoiFieldsCard renders populated fields and existing images when POI is pro
 
     expect(screen.getByAltText("Imagen existente 1")).toBeInTheDocument();
     expect(screen.getByAltText("Imagen existente 2")).toBeInTheDocument();
-    expect(screen.getByText("+")).toBeInTheDocument();
+    expect(screen.getByLabelText("Añadir imágenes")).toBeInTheDocument();
 
     const deleteBtn = screen.getByLabelText("Eliminar imagen existente 1");
     await act(async () => {
