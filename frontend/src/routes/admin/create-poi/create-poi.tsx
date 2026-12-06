@@ -6,7 +6,7 @@ import { poiSchema } from '../../../schemas/point-of-interest-schema';
 import { FormProvider, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useState } from 'react';
-import { createPoi, uploadPoiUIamges } from '../../../service/point-of-interest-service';
+import { createPoi, editPoiById, uploadPoiUIamges } from '../../../service/point-of-interest-service';
 import ErrorCard from '../../../components/error-card/error-card';
 import PoiFieldsCard from '../../../components/poi-fields-card/poi-fields-card';
 
@@ -22,6 +22,7 @@ type CreatePoiFormData = z.output<typeof poiSchema>;
 export default function CreatePointOfInterest() {
     const [isLoading, setIsLoading] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
+    const [pendingPoiId, setPendingPoiId] = useState<number | null>(null);
 
     const navigate = useNavigate();
 
@@ -34,19 +35,24 @@ export default function CreatePointOfInterest() {
         if (isLoading) return;
         setIsLoading(true);
         try {
-            const response = await createPoi({
+            const body = {
                 name: data.name,
                 description: data.desc,
                 city: data.city,
                 address: data.address,
                 coords: `${data.lat},${data.lng}`
-            });
+            };
+            const response = pendingPoiId === null
+                ? await createPoi(body)
+                : await editPoiById(pendingPoiId, body);
+            if (pendingPoiId === null) setPendingPoiId(response.id);
 
             const imagesToUpload = data.images
                 ? Array.from(data.images as FileList | File[])
                 : [];
 
             await uploadPoiUIamges(imagesToUpload, response.id);
+            setPendingPoiId(null);
 
             navigate("/admin/poi", {
                 state: {

@@ -58,7 +58,7 @@ public class PointOfInterestController {
 
     @GetMapping("/{id}")
     public PointOfInterestDTO getPoiById(@PathVariable long id) {
-        PointOfInterest poi = service.getPointOfInterestById(id);
+        PointOfInterest poi = service.getPointOfInterestByIdWithImages(id);
         return mapper.toDTO(poi);
     }
 

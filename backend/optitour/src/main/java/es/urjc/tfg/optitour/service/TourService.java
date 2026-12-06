@@ -48,8 +48,16 @@ public class TourService {
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "No existe ningún tour con el ID " + id + ".");
     }
 
+    public Tour getTourByIdWithImages(long id) {
+        Tour tour = getTourById(id);
+        if (tour.getImages().isEmpty())
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "No existe ningún tour completo con el ID " + id + ".");
+        return tour;
+    }
+
     public Page<Tour> getPagedTours(Pageable pageable) {
-        return repository.findAll(pageable);
+        return repository.findAllWithImages(pageable);
     }
 
     public TourDTO deleteTourById(long id) {
@@ -78,6 +86,9 @@ public class TourService {
                         "No existe ningún punto de interés con el ID " + id + ".");
 
             PointOfInterest selectedPoi = op.get();
+            if (selectedPoi.getImages().isEmpty())
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "El punto de interés con ID " + id + " debe tener al menos una imagen.");
 
             String poiCity = selectedPoi.getCity();
             if (city.isEmpty())
@@ -146,6 +157,10 @@ public class TourService {
 
     public List<Image> addImagesToTour(long id, List<Image> images) {
         Tour targetTour = getTourById(id);
+        if (images == null || images.isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Debes subir al menos una imagen para completar el tour.");
+
         for (Image image : images) {
             image.setTour(targetTour);
         }
@@ -158,6 +173,11 @@ public class TourService {
     @Transactional
     public void deleteImageFromTour(long tourId, long imageId) {
         Tour target = getTourById(tourId);
+        boolean imageExists = target.getImages().stream().anyMatch(image -> image.getId() == imageId);
+        if (imageExists && target.getImages().size() == 1)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El tour debe conservar al menos una imagen.");
+
         boolean removed = target.getImages().removeIf(image -> image.getId() == imageId);
 
         if (!removed)

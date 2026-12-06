@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import es.urjc.tfg.optitour.DTO.PointOfInterestCreateDTO;
@@ -44,12 +45,20 @@ public class PointOfInterestService {
                 "No existe ningún punto de interés con el ID " + id + ".");
     }
 
+    public PointOfInterest getPointOfInterestByIdWithImages(long id) {
+        PointOfInterest poi = getPointOfInterestById(id);
+        if (poi.getImages().isEmpty())
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "No existe ningún punto de interés completo con el ID " + id + ".");
+        return poi;
+    }
+
     public void savePoi(PointOfInterest poi) {
         repository.save(poi);
     }
 
     public Page<PointOfInterest> getPagedPois(Pageable pageable) {
-        return repository.findAll(pageable);
+        return repository.findAllWithImages(pageable);
     }
 
     public void validateUniqueName(String name) {
@@ -70,6 +79,10 @@ public class PointOfInterestService {
 
     public List<Image> addImagesToPoi(long id, List<Image> images) {
         PointOfInterest targetPoi = getPointOfInterestById(id);
+        if (images == null || images.isEmpty())
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Debes subir al menos una imagen para completar el punto de interés.");
+
         for (Image image : images) {
             image.setPoi(targetPoi);
         }
@@ -128,8 +141,14 @@ public class PointOfInterestService {
         return target;
     }
 
+    @Transactional
     public void deleteImageFromPoi(long poiId, long imageId) {
         PointOfInterest target = getPointOfInterestById(poiId);
+        boolean imageExists = target.getImages().stream().anyMatch(image -> image.getId() == imageId);
+        if (imageExists && target.getImages().size() == 1)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "El punto de interés debe conservar al menos una imagen.");
+
         boolean removed = target.getImages().removeIf(image -> {
             if (image.getId() == imageId) {
                 image.setPoi(null);
