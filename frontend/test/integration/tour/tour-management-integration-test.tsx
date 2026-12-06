@@ -9,7 +9,7 @@ import TourManagement from "../../../src/routes/admin/tour-management/tour-manag
 import { getPoisByPage } from "../../../src/service/point-of-interest-service";
 import { loginAs, registerTestTourCleanup } from "../integration-test-setup";
 import TourDetail from "../../../src/routes/tour-detail/tour-detail";
-import { createTour, getToursByPage } from "../../../src/service/tour-service";
+import { createTour, getToursByPage, uploadTourImages } from "../../../src/service/tour-service";
 
 test("Checks if tour management loads pages from API when using pagination bar", async () => {
     await loginAs("admin@optitour.com", "Admin1234");
@@ -58,6 +58,10 @@ test('Checks if poi is delete from database correctly', async () => {
         selectedPois: { idList: [pois.content[0].id] }
     });
     registerTestTourCleanup(testTour.id);
+    await uploadTourImages(
+        [new File(["test image"], "test-tour.png", { type: "image/png" })],
+        testTour.id
+    );
 
     const firstPage = await getToursByPage(0, 10);
     let targetPage = -1;
@@ -109,4 +113,4 @@ test('Checks if poi is delete from database correctly', async () => {
 
     const errorTitle = await screen.findByText("404: Tour no encontrado");
     expect(errorTitle).toBeInTheDocument();
-});
+}, 20000);

@@ -126,7 +126,7 @@ public class PointOfInterestServiceTest {
     @DisplayName("getPagedTours method should return the requested page")
     void getPagedPoisTest() {
         PageRequest pageRequest = PageRequest.of(0, 2);
-        when(repositoryMock.findAll(pageRequest))
+        when(repositoryMock.findAllWithImages(pageRequest))
                 .thenReturn(new PageImpl<>(pois.subList(0, 2), pageRequest, pois.size()));
 
         Page<PointOfInterest> result = service.getPagedPois(pageRequest);
@@ -134,7 +134,7 @@ public class PointOfInterestServiceTest {
         assertEquals(2, result.getContent().size());
         assertEquals(3, result.getTotalElements());
         assertEquals("Poi name 0", result.getContent().get(0).getName());
-        verify(repositoryMock).findAll(pageRequest);
+        verify(repositoryMock).findAllWithImages(pageRequest);
     }
 
     @Test
@@ -152,6 +152,24 @@ public class PointOfInterestServiceTest {
         assertEquals(List.of(image), poi.getImages());
         assertEquals(List.of(image), savedImages);
         verify(repositoryMock).save(poi);
+    }
+
+    @Test
+    @DisplayName("deleteImageFromPoi should not remove the last image")
+    void deleteLastImageFromPoiTest() {
+        PointOfInterest poi = pois.get(0);
+        Image image = poi.getImages().get(0);
+        poi.getImages().clear();
+        poi.getImages().add(image);
+        image.setId(15);
+        when(repositoryMock.findById(0L)).thenReturn(Optional.of(poi));
+
+        ResponseStatusException exception = assertThrows(ResponseStatusException.class,
+                () -> service.deleteImageFromPoi(0L, image.getId()));
+
+        assertEquals("400 BAD_REQUEST \"El punto de interés debe conservar al menos una imagen.\"",
+                exception.getMessage());
+        assertEquals(List.of(image), poi.getImages());
     }
 
     @Test

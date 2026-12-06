@@ -106,6 +106,10 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
                 for (int i = 0; i < 3; i++) {
                         Tour newTour = new Tour("Test tour " + i, "Test desc " + i);
                         newTour.setPois(new ArrayList<>());
+                        Image tourImage = new Image();
+                        tourImage.setImageFile(new SerialBlob(new byte[] { 1, 2, 3 }));
+                        tourImage.setTour(newTour);
+                        newTour.getImages().add(tourImage);
                         tours.add(newTour);
                 }
 
@@ -124,6 +128,10 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
                         image.setImageFile(new SerialBlob(new byte[] { 1, 2, 3 }));
                         image.setPoi(poi);
                         poi.getImages().add(image);
+                        Image secondImage = new Image();
+                        secondImage.setImageFile(new SerialBlob(new byte[] { 4, 5, 6 }));
+                        secondImage.setPoi(poi);
+                        poi.getImages().add(secondImage);
 
                         LocalDate date = LocalDate.of(2026, 12, 25);
                         LocalTime time = LocalTime.of(20, 0);
@@ -276,6 +284,32 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
                 assertEquals("Test city", createdPoiObject.getCity());
                 assertEquals("Test Address", createdPoiObject.getAddress());
                 assertEquals("1.11111,1.11111", createdPoiObject.getCoords());
+
+                get("/api/v1/point-of-interest/" + result.id())
+                                .then()
+                                .statusCode(404);
+
+                List<Long> visiblePoiIds = given()
+                                .cookie("AuthToken", adminToken)
+                                .when()
+                                .get("/api/v1/point-of-interest/?page=0&size=100")
+                                .then()
+                                .statusCode(200)
+                                .extract().jsonPath().getList("content.id", Long.class);
+                assertFalse(visiblePoiIds.contains(result.id()));
+
+                given()
+                                .cookie("AuthToken", adminToken)
+                                .multiPart("file", "cover.jpg", new byte[] { 4, 5, 6 }, "image/jpeg")
+                                .when()
+                                .post("/api/v1/point-of-interest/" + result.id() + "/image")
+                                .then()
+                                .statusCode(201);
+
+                get("/api/v1/point-of-interest/" + result.id())
+                                .then()
+                                .statusCode(200)
+                                .body("images", hasSize(1));
         }
 
         @Test
@@ -424,6 +458,45 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
                 assertFalse(imageStillInPoi);
 
                 assertTrue(imageRepository.findById(imageId).isEmpty());
+        }
+
+        @Test
+        @DisplayName("deleting the last image from a POI should be rejected")
+        void deleteLastPoiImageE2ETest() {
+                String adminToken = getAdminAuthToken();
+                long poiId = getFirstPoiId();
+                PointOfInterestDTO poi = get("/api/v1/point-of-interest/" + poiId)
+                                .then()
+                                .statusCode(200)
+                                .extract().as(PointOfInterestDTO.class);
+                List<ImageDTO> images = poi.images();
+                assertFalse(images.isEmpty());
+
+                for (int i = 0; i < images.size() - 1; i++) {
+                        given()
+                                        .cookie("AuthToken", adminToken)
+                                        .when()
+                                        .delete("/api/v1/point-of-interest/" + poiId + "/image/"
+                                                        + images.get(i).id())
+                                        .then()
+                                        .statusCode(204);
+                }
+
+                ImageDTO lastImage = images.get(images.size() - 1);
+
+                given()
+                                .cookie("AuthToken", adminToken)
+                                .when()
+                                .delete("/api/v1/point-of-interest/" + poiId + "/image/" + lastImage.id())
+                                .then()
+                                .statusCode(400);
+
+                PointOfInterestDTO unchangedPoi = get("/api/v1/point-of-interest/" + poiId)
+                                .then()
+                                .statusCode(200)
+                                .extract().as(PointOfInterestDTO.class);
+                assertEquals(1, unchangedPoi.images().size());
+                assertEquals(lastImage.id(), unchangedPoi.images().get(0).id());
         }
 
         @Test

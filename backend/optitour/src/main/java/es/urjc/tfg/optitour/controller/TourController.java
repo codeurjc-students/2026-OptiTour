@@ -59,7 +59,7 @@ public class TourController {
 
     @GetMapping("/{id}")
     public TourDTO getTourById(@PathVariable long id) {
-        Tour tour = service.getTourById(id);
+        Tour tour = service.getTourByIdWithImages(id);
         return mapper.toDTO(tour);
     }
 

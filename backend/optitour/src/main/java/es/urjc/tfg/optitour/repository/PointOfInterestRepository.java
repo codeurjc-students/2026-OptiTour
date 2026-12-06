@@ -2,6 +2,8 @@ package es.urjc.tfg.optitour.repository;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import es.urjc.tfg.optitour.model.PointOfInterest;
 
@@ -14,6 +16,9 @@ public interface PointOfInterestRepository extends JpaRepository<PointOfInterest
 
     Optional<PointOfInterest> findByName(String name);
 
-    @Query("SELECT p.createdAt FROM PointOfInterest p")
+    @Query("SELECT p FROM PointOfInterest p WHERE SIZE(p.images) > 0")
+    Page<PointOfInterest> findAllWithImages(Pageable pageable);
+
+    @Query("SELECT p.createdAt FROM PointOfInterest p WHERE SIZE(p.images) > 0")
     List<LocalDateTime> findAllDates();
 }

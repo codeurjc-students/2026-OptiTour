@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, beforeEach } from "vitest";
-import type { PointOfInterestCreateDTO } from "../../src/dto/point-of-interest-create-dto";
+import { Blob as NodeBlob, File as NodeFile } from "node:buffer";
+import { createRequire } from "node:module";
 import { API_BASE_URL } from "../../src/service/api-config";
 import { login } from "../../src/service/auth-service";
 import { ApiError } from "../../src/service/api-error";
@@ -9,14 +10,26 @@ import {
     getUserById
 } from "../../src/service/user-service";
 import {
-    deletePoiById,
-    editPoiById,
-    getPoiById
+    deletePoiById
 } from "../../src/service/point-of-interest-service";
 import {
-    deleteTourById,
-    getTourById
+    deleteTourById
 } from "../../src/service/tour-service";
+
+const require = createRequire(import.meta.url);
+const originalFile = globalThis.File;
+const originalBlob = globalThis.Blob;
+let undici: typeof import("undici");
+try {
+    // Undici captures these globals when loaded, so initialize it with Node's file types.
+    globalThis.File = NodeFile;
+    globalThis.Blob = NodeBlob;
+    undici = require("undici") as typeof import("undici");
+} finally {
+    globalThis.File = originalFile;
+    globalThis.Blob = originalBlob;
+}
+const { fetch: undiciFetch, FormData: UndiciFormData } = undici;
 
 // @ts-ignore
 process.env.NODE_TLS_REJECT_UNAUTHORIZED = "0";
@@ -40,7 +53,14 @@ beforeAll(() => {
         if (cookieJar.length > 0 && !headers.has("Cookie") && !isAnonymousOnly) {
             headers.set("Cookie", cookieJar.join("; "));
         }
-        const res = await originalFetch(input, { ...init, headers });
+        const isFormData = init.body instanceof FormData;
+        const body = isFormData
+            ? await toNodeFormData(init.body)
+            : init.body;
+        const requestInit = { ...init, headers, body };
+        const res = isFormData
+            ? await undiciFetch(input, requestInit)
+            : await originalFetch(input, requestInit);
 
         const setCookies = typeof res.headers.getSetCookie === "function"
             ? res.headers.getSetCookie()
@@ -56,6 +76,21 @@ beforeAll(() => {
         return res;
     };
 });
+
+async function toNodeFormData(formData: FormData) {
+    const nodeFormData = new UndiciFormData();
+    for (const [name, value] of formData.entries()) {
+        if (typeof value === "string") {
+            nodeFormData.append(name, value);
+        } else {
+            nodeFormData.append(
+                name,
+                new NodeFile([await value.arrayBuffer()], value.name, { type: value.type })
+            );
+        }
+    }
+    return nodeFormData;
+}
 
 afterAll(() => {
     globalThis.fetch = originalFetch;
@@ -156,41 +191,31 @@ export function registerTestUserCleanup(emails: string[], passwords: string[]) {
     });
 }
 
-async function deleteEntityIfPresent<T>(
-    getById: (id: number) => Promise<T>,
+async function deleteEntityIfPresent(
     deleteById: (id: number) => Promise<unknown>,
     id: number
 ) {
     try {
-        await getById(id);
+        await deleteById(id);
     } catch (error) {
         if (error instanceof ApiError && Number(error.status) === 404) {
             return;
         }
         throw error;
     }
-
-    await deleteById(id);
 }
 
 export function registerTestPoiCleanup(id: number) {
     registerTestCleanup(async () => {
         await loginAs(adminCredentials.email, adminCredentials.password);
-        await deleteEntityIfPresent(getPoiById, deletePoiById, id);
-    });
-}
-
-export function registerTestPoiRestore(id: number, poi: PointOfInterestCreateDTO) {
-    registerTestCleanup(async () => {
-        await loginAs(adminCredentials.email, adminCredentials.password);
-        await editPoiById(id, poi);
+        await deleteEntityIfPresent(deletePoiById, id);
     });
 }
 
 export function registerTestTourCleanup(id: number) {
     registerTestCleanup(async () => {
         await loginAs(adminCredentials.email, adminCredentials.password);
-        await deleteEntityIfPresent(getTourById, deleteTourById, id);
+        await deleteEntityIfPresent(deleteTourById, id);
     });
 }
 

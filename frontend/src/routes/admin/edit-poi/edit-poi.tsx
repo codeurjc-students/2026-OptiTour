@@ -37,19 +37,19 @@ export default function POIEdition() {
                 coords: `${data.lat},${data.lng}`
             });
 
-            const deletedImageIds = data.deletedImageIds as number[] | undefined;
-            if (deletedImageIds && deletedImageIds.length > 0) {
-                await Promise.all(
-                    deletedImageIds.map(imageId => deletePoiImage(response.id, imageId))
-                );
-            }
-
             const imagesToUpload = data.images
                 ? Array.from(data.images as FileList | File[])
                 : [];
 
             if (imagesToUpload.length > 0) {
                 await uploadPoiUIamges(imagesToUpload, response.id);
+            }
+
+            const deletedImageIds = data.deletedImageIds as number[] | undefined;
+            if (deletedImageIds && deletedImageIds.length > 0) {
+                await Promise.all(
+                    deletedImageIds.map(imageId => deletePoiImage(response.id, imageId))
+                );
             }
 
             navigate("/admin/poi", {

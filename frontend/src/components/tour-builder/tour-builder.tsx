@@ -16,7 +16,7 @@ import type { TourDTO } from "../../dto/tour-dto";
 import { getPoisByPage } from "../../service/point-of-interest-service";
 import { API_BASE_URL } from "../../service/api-config";
 import { routeSchema } from "../../schemas/route-schema";
-import { deleteTourImage, uploadTourImages } from "../../service/tour-service";
+import { deleteTourImage, editTourById, uploadTourImages } from "../../service/tour-service";
 import "./tour-builder.css";
 import type { TourCreateDTO } from "../../dto/tour-create-dto";
 
@@ -76,6 +76,7 @@ export default function TourBuilder({ tour, onSubmit, modal }: TourBuilderProps)
     const [showForm, setShowForm] = useState<boolean>(false);
     const [isSubmitLoading, setIsSubmitLoading] = useState<boolean>(false);
     const [submitError, setSubmitError] = useState<string | null>(null);
+    const [pendingTourId, setPendingTourId] = useState<number | null>(null);
 
     const navigate = useNavigate();
 
@@ -118,19 +119,29 @@ export default function TourBuilder({ tour, onSubmit, modal }: TourBuilderProps)
         setIsSubmitLoading(true);
         try {
             const imagesToUpload = data.images ? Array.from(data.images) : [];
-            const response = await onSubmit({
+            const body = {
                 name: data.name,
                 description: data.description,
                 price: data.price,
                 selectedPois: { idList: selectedPois.map((poi) => poi.id) }
-            });
+            };
+            let response: TourDTO;
+            if (tour) {
+                response = await onSubmit(body);
+            } else if (pendingTourId !== null) {
+                response = await editTourById(pendingTourId, body);
+            } else {
+                response = await onSubmit(body);
+                setPendingTourId(response.id);
+            }
+
+            await uploadTourImages(imagesToUpload, response.id);
+            setPendingTourId(null);
 
             const deletedImageIds = tour ? data.deletedImageIds ?? [] : [];
             await Promise.all(
                 deletedImageIds.map((imageId) => deleteTourImage(response.id, imageId))
             );
-
-            await uploadTourImages(imagesToUpload, response.id);
 
             navigate("/admin/tours", {
                 state: modal(response)

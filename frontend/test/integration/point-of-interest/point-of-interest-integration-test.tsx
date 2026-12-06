@@ -6,14 +6,15 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { expect, test } from "vitest";
 import '@testing-library/jest-dom/vitest';
 import PointOfInterestDetail from '../../../src/routes/point-of-interest-detail/point-of-interest-detail';
-import { loginAs, registerTestPoiCleanup, registerTestPoiRestore } from "../integration-test-setup";
+import { loginAs, registerTestPoiCleanup } from "../integration-test-setup";
 import POIManagement from "../../../src/routes/admin/poi-management/poi-management";
 import CreatePointOfInterest from "../../../src/routes/admin/create-poi/create-poi";
 import POIEdition from "../../../src/routes/admin/edit-poi/edit-poi";
 import {
     createPoi,
     getPoiById,
-    getPoisByPage
+    getPoisByPage,
+    uploadPoiUIamges
 } from "../../../src/service/point-of-interest-service";
 
 function renderPoiCreationForm() {
@@ -51,6 +52,8 @@ function fillValidPoiForm() {
 }
 
 test('Checkf if point of interest detail page makes API REST petitions correctly', async () => {
+    const poi = await getPoiById(1);
+
     render(
         <MemoryRouter initialEntries={["/point-of-interest/1"]}>
             <Routes>
@@ -59,18 +62,23 @@ test('Checkf if point of interest detail page makes API REST petitions correctly
         </MemoryRouter>
     );
 
-    const title = await screen.findByText("Museo del Prado");
+    const title = await screen.findByText(poi.name);
     expect(title).toBeInTheDocument();
 
-    const desc = await screen.findByText("Pinacoteca con obras maestras de Velázquez y Goya.");
+    const desc = await screen.findByText(poi.description);
     expect(desc).toBeInTheDocument();
 
-    const tourTitle = await screen.findByText("Madrid, España");
+    expect(poi.tours.length).toBeGreaterThan(0);
+    const tourTitle = await screen.findByText(poi.tours[0].name);
     expect(tourTitle).toBeInTheDocument();
 });
 
 test('Checks if pois are loaded correclty from API', async () => {
     await loginAs("admin@optitour.com", "Admin1234");
+    const firstPage = await getPoisByPage(0, 10);
+    const secondPage = await getPoisByPage(1, 10);
+    const firstPoiName = firstPage.content[0].name;
+    const secondPagePoiName = secondPage.content[0].name;
 
     const { container } = render(
         <MemoryRouter initialEntries={["/point-of-interest/1"]}>
@@ -84,14 +92,14 @@ test('Checks if pois are loaded correclty from API', async () => {
         expect(container.querySelectorAll('.ot-poi-list-item').length).toBe(10);
     }, { timeout: 10000 });
 
-    const firstPoiCard = screen.getByText("Museo del Prado");
+    const firstPoiCard = screen.getByText(firstPoiName);
     expect(firstPoiCard).toBeInTheDocument();
 
     const page2Button = screen.getByRole('button', { name: 'Página 2' });
     fireEvent.click(page2Button);
 
-    expect(await screen.findByText("Catedral y Giralda", {}, { timeout: 10000 })).toBeInTheDocument();
-    expect(screen.queryByText("Museo del Prado")).not.toBeInTheDocument();
+    expect(await screen.findByText(secondPagePoiName, {}, { timeout: 10000 })).toBeInTheDocument();
+    expect(screen.queryByText(firstPoiName)).not.toBeInTheDocument();
     expect(container.querySelectorAll('.ot-poi-list-item').length).toBe(10);
     expect(page2Button).toHaveAttribute('aria-current', 'page');
 }, 20000);
@@ -107,6 +115,10 @@ test('Checks if poi is delete from database correctly', async () => {
         coords: "1.11111,1.11111"
     });
     registerTestPoiCleanup(testPoi.id);
+    await uploadPoiUIamges(
+        [new File(["test image"], "test-poi.png", { type: "image/png" })],
+        testPoi.id
+    );
 
     const firstPage = await getPoisByPage(0, 10);
     let targetPage = -1;
@@ -157,7 +169,7 @@ test('Checks if poi is delete from database correctly', async () => {
 
     const errorTitle = await screen.findByText("404: Punto de interés no encontrado");
     expect(errorTitle).toBeInTheDocument();
-});
+}, 20000);
 
 test('Checks if repeated name error card shows in edit poi form', async () => {
     await loginAs("admin@optitour.com", "Admin1234");
@@ -189,14 +201,18 @@ test('Checks if repeated name error card shows in edit poi form', async () => {
 test('Checks if poi editing workflow works properly', async () => {
     await loginAs("admin@optitour.com", "Admin1234");
 
-    const targetPoi = await getPoiById(1);
-    registerTestPoiRestore(targetPoi.id, {
-        name: targetPoi.name,
-        description: targetPoi.description,
-        city: targetPoi.city,
-        address: targetPoi.address,
-        coords: targetPoi.coords
+    const targetPoi = await createPoi({
+        name: `Edit test POI ${Date.now()}`,
+        description: "Temporary POI created to test the edit workflow.",
+        city: "Test city",
+        address: "Test address",
+        coords: "1.11111,1.11111"
     });
+    registerTestPoiCleanup(targetPoi.id);
+    await uploadPoiUIamges(
+        [new File(["test image"], "edit-test-poi.png", { type: "image/png" })],
+        targetPoi.id
+    );
 
     render(
         <MemoryRouter initialEntries={[`/admin/poi/edit/${targetPoi.id}`]}>
@@ -210,7 +226,7 @@ test('Checks if poi editing workflow works properly', async () => {
     const nameField = await screen.findByLabelText("Nombre del punto de interés");
     const submitButton = await screen.findByRole('button', { name: "Editar punto de interés" });
 
-    fireEvent.change(nameField, { target: { value: "EDITED" } });
+    fireEvent.change(nameField, { target: { value: `EDITED ${Date.now()}` } });
     fireEvent.click(submitButton);
 
     const modalTitle = await screen.findByText("Punto de interés editado");
