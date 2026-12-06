@@ -19,8 +19,16 @@ interface InteractiveMapProps {
     pois?: PointOfInterestDTO[];
 }
 
-function getCoordsTuple(coords: string): [number, number] {
-    const [lat, long] = coords.split(',').map(Number);
+function getCoordsTuple(coords: string): [number, number] | null {
+    const [latitude, longitude] = coords.split(',');
+    if (!latitude?.trim() || !longitude?.trim())
+        return null;
+
+    const lat = Number(latitude);
+    const long = Number(longitude);
+    if (!Number.isFinite(lat) || !Number.isFinite(long) || Math.abs(lat) > 90 || Math.abs(long) > 180)
+        return null;
+
     return [lat, long];
 }
 
@@ -31,19 +39,16 @@ function getCoordsTuple(coords: string): [number, number] {
 function MapCameraController({ pois }: InteractiveMapProps) {
     const map = useMap();
     useEffect(() => {
-        if (!pois || pois.length === 0)
+        const coordsList = pois?.flatMap((poi) => {
+            const coords = getCoordsTuple(poi.coords);
+            return coords ? [coords] : [];
+        }) ?? [];
+
+        if (coordsList.length === 0)
             map.flyTo([20, 0], 2);
-        else if (pois.length === 1) {
-            const coordsTuple = getCoordsTuple(pois[0].coords);
-            map.flyTo(coordsTuple, 14);
-        }
-        else {
-            let coordsList: [number, number][] = [];
-
-            pois!.forEach((poi) => {
-                coordsList.push(getCoordsTuple(poi.coords));
-            });
-
+        else if (coordsList.length === 1) {
+            map.flyTo(coordsList[0], 14);
+        } else {
             const bounds = L.latLngBounds(coordsList);
             map.fitBounds(bounds, { padding: [50, 50], maxZoom: 15 });
         }
@@ -93,13 +98,13 @@ export default function InteractiveMap({ className = '', pois }: InteractiveMapP
                 />
 
                 {pois?.map((poi, index) => {
-                    const [lat, lon] = getCoordsTuple(poi.coords);
-                    if (isNaN(lat) || isNaN(lon)) return null;
+                    const coords = getCoordsTuple(poi.coords);
+                    if (!coords) return null;
 
                     return (
                         <Marker
                             key={poi.id}
-                            position={[lat, lon]}
+                            position={coords}
                             icon={getColoredPinIcon(index)}
                         >
                             <Popup>{poi.name}</Popup>
