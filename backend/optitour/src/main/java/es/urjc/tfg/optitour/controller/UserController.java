@@ -126,7 +126,7 @@ public class UserController {
         Image image = imageService.createImage(imageFile.getInputStream());
         userService.addImageToUser(id, image, loggedEmail);
 
-        URI location = fromCurrentRequest().path("/api/v1/image/{id}").buildAndExpand(image.getId()).toUri();
+        URI location = fromCurrentContextPath().path("/user/{id}/image").buildAndExpand(id).toUri();
 
         return ResponseEntity.created(location).body(imageMapper.toDTO(image));
     }

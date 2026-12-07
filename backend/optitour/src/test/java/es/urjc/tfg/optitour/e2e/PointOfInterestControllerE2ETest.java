@@ -48,6 +48,7 @@ import es.urjc.tfg.optitour.repository.UserRepository;
 import es.urjc.tfg.optitour.security.jwt.LoginRequest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
@@ -257,7 +258,7 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
         public void createPoiE2ETest() {
                 String adminToken = getAdminAuthToken();
 
-                PointOfInterestDTO result = given()
+                Response response = given()
                                 .cookie("AuthToken", adminToken)
                                 .contentType(ContentType.JSON)
                                 .body(new PointOfInterestCreateDTO("New POI", "New POI desc", "Test city",
@@ -267,10 +268,13 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
                                 .post("/api/v1/point-of-interest/")
                                 .then()
                                 .statusCode(201)
-                                .extract().as(PointOfInterestDTO.class);
+                                .extract().response();
+                PointOfInterestDTO result = response.as(PointOfInterestDTO.class);
 
                 // We check if both DTO and domain object are correct
                 assertNotNull(result);
+                assertTrue(response.getHeader("Location")
+                                .endsWith("/api/v1/point-of-interest/" + result.id()));
                 assertEquals("New POI", result.name());
                 assertEquals("New POI desc", result.description());
                 assertEquals("Test city", result.city());
@@ -320,7 +324,7 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
                 byte[] firstImage = { 4, 5, 6 };
                 byte[] secondImage = { 7, 8, 9 };
 
-                ImageDTO[] result = given()
+                Response response = given()
                                 .cookie("AuthToken", adminToken)
                                 .multiPart("file", "first-image.jpg", firstImage, "image/jpeg")
                                 .multiPart("file", "second-image.jpg", secondImage, "image/jpeg")
@@ -328,10 +332,14 @@ public class PointOfInterestControllerE2ETest extends BaseIntegrationTest {
                                 .post("/api/v1/point-of-interest/" + firstId + "/image")
                                 .then()
                                 .statusCode(201)
-                                .extract().as(ImageDTO[].class);
+                                .extract().response();
+                ImageDTO[] result = response.as(ImageDTO[].class);
 
                 assertNotNull(result);
                 assertEquals(2, result.length);
+                String location = response.getHeader("Location");
+                assertTrue(location.endsWith("/api/v1/image/" + result[0].id()));
+                get(location).then().statusCode(200);
                 assertTrue(result[0].id() > 0);
                 assertTrue(result[1].id() > 0);
 

@@ -163,16 +163,18 @@ public class UserControllerE2ETest extends BaseIntegrationTest {
                                 "other",
                                 "Demo1234");
 
-                UserDTO createdDTO = given()
+                Response response = given()
                                 .contentType(ContentType.JSON)
                                 .body(newUser)
                                 .when()
                                 .post("api/v1/user/")
                                 .then()
                                 .statusCode(201)
-                                .extract().as(UserDTO.class);
+                                .extract().response();
+                UserDTO createdDTO = response.as(UserDTO.class);
 
                 assertNotNull(createdDTO);
+                assertTrue(response.getHeader("Location").endsWith("/api/v1/user/" + createdDTO.id()));
                 assertEquals(newUser.email(), createdDTO.email());
                 assertEquals(newUser.userName(), createdDTO.userName());
                 assertEquals(newUser.phoneNumber(), createdDTO.phoneNumber());
@@ -195,7 +197,7 @@ public class UserControllerE2ETest extends BaseIntegrationTest {
                 // It's necessary to be logged in in order to upload images
                 String authToken = getUserAuthToken();
 
-                ImageDTO result = given()
+                Response response = given()
                                 .cookie("AuthToken", authToken)
                                 .multiPart("file", "profile-image.jpg",
                                                 "new image".getBytes(StandardCharsets.UTF_8), "image/jpeg")
@@ -203,9 +205,13 @@ public class UserControllerE2ETest extends BaseIntegrationTest {
                                 .post("/api/v1/user/" + firstId + "/image")
                                 .then()
                                 .statusCode(201)
-                                .extract().as(ImageDTO.class);
+                                .extract().response();
+                ImageDTO result = response.as(ImageDTO.class);
 
                 assertNotNull(result);
+                String location = response.getHeader("Location");
+                assertTrue(location.endsWith("/api/v1/user/" + firstId + "/image"));
+                get(location).then().statusCode(200);
 
                 User user = repository.findById(firstId).get();
                 assertNotNull(user.getProfileImage());
@@ -521,7 +527,7 @@ public class UserControllerE2ETest extends BaseIntegrationTest {
 
                 UserCreateDTO newAdmin = new UserCreateDTO("new@optitour.com", "111 111 111", "New Admin", "Admin1234");
 
-                UserDTO result = given()
+                Response response = given()
                                 .cookie("AuthToken", adminToken)
                                 .contentType(ContentType.JSON)
                                 .body(newAdmin)
@@ -529,9 +535,11 @@ public class UserControllerE2ETest extends BaseIntegrationTest {
                                 .post("/api/v1/user/admin")
                                 .then()
                                 .statusCode(201)
-                                .extract().as(UserDTO.class);
+                                .extract().response();
+                UserDTO result = response.as(UserDTO.class);
 
                 assertNotNull(result);
+                assertTrue(response.getHeader("Location").endsWith("/api/v1/user/" + result.id()));
                 assertEquals(newAdmin.email(), result.email());
                 assertEquals(newAdmin.userName(), result.userName());
                 assertEquals(newAdmin.phoneNumber(), result.phoneNumber());

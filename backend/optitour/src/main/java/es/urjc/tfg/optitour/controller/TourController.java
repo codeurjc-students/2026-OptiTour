@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
 import static org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentRequest;
+import static org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentContextPath;
 
 import es.urjc.tfg.optitour.DTO.ImageDTO;
 import es.urjc.tfg.optitour.service.TourService;
@@ -86,7 +87,7 @@ public class TourController {
         List<Image> images = imageService.createImageList(streams);
         images = service.addImagesToTour(id, images);
 
-        URI location = fromCurrentRequest().build().toUri();
+        URI location = fromCurrentContextPath().path("/image/{id}").buildAndExpand(images.get(0).getId()).toUri();
         return ResponseEntity.created(location).body(imageMapper.toDTOs(images));
     }
 

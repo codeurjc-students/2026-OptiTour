@@ -26,6 +26,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 
 import es.urjc.tfg.optitour.BaseIntegrationTest;
 import es.urjc.tfg.optitour.DTO.ImageDTO;
@@ -200,7 +201,7 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                 String adminToken = getAdminAuthToken();
                 long poiId = poiRepository.findAll().get(0).getId();
 
-                TourDTO result = given()
+                Response response = given()
                                 .cookie("AuthToken", adminToken)
                                 .contentType(ContentType.JSON)
                                 .body(Map.of(
@@ -212,8 +213,10 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                                 .post("/api/v1/tour/")
                                 .then()
                                 .statusCode(201)
-                                .extract().as(TourDTO.class);
+                                .extract().response();
+                TourDTO result = response.as(TourDTO.class);
 
+                assertTrue(response.getHeader("Location").endsWith("/api/v1/tour/" + result.id()));
                 assertEquals("Created tour", result.name());
                 assertEquals(12.5, result.price());
                 assertTrue(result.images().isEmpty());
@@ -254,7 +257,7 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                 String adminToken = getAdminAuthToken();
                 long firstId = getFirstId();
 
-                ImageDTO[] result = given()
+                Response response = given()
                                 .cookie("AuthToken", adminToken)
                                 .multiPart("file", "first-image.jpg", new byte[] { 4, 5, 6 }, "image/jpeg")
                                 .multiPart("file", "second-image.jpg", new byte[] { 7, 8, 9 }, "image/jpeg")
@@ -262,10 +265,14 @@ public class TourControllerE2ETest extends BaseIntegrationTest {
                                 .post("/api/v1/tour/" + firstId + "/image")
                                 .then()
                                 .statusCode(201)
-                                .extract().as(ImageDTO[].class);
+                                .extract().response();
+                ImageDTO[] result = response.as(ImageDTO[].class);
 
                 assertNotNull(result);
                 assertEquals(2, result.length);
+                String location = response.getHeader("Location");
+                assertTrue(location.endsWith("/api/v1/image/" + result[0].id()));
+                get(location).then().statusCode(200);
                 assertTrue(result[0].id() > 0);
                 assertTrue(result[1].id() > 0);
                 assertEquals(firstId, imageRepository.findById(result[0].id()).orElseThrow().getTour().getId());
