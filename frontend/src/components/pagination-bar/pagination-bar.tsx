@@ -111,9 +111,7 @@ export default function PaginationBar({
 
         const updateLayout = () => {
             const measuredWidth = element?.getBoundingClientRect().width ?? 0;
-            if (measuredWidth > 0) {
-                setAvailableWidth(measuredWidth);
-            }
+            setAvailableWidth(measuredWidth > 0 ? measuredWidth : getWindowWidth());
 
             const measuredSlotWidth = Array.from(
                 element?.querySelectorAll<HTMLElement>('.ot-pagination-bar__item') ?? []
