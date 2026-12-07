@@ -23,12 +23,7 @@ function clampPage(page: number, totalPages: number): number {
     return Math.min(Math.max(1, Math.floor(page)), totalPages);
 }
 
-function calculateMaxSlots(availableWidth: number, totalPages: number): number {
-    const digits = String(totalPages).length;
-    const isCompactViewport = availableWidth < 576;
-    const baseSlotWidth = isCompactViewport ? 38 : 46;
-    const extraDigitWidth = Math.max(0, digits - 2) * 10;
-    const slotWidth = baseSlotWidth + extraDigitWidth;
+function calculateMaxSlots(availableWidth: number, slotWidth: number): number {
     const borderReserve = 8;
 
     const fittingSlots = Math.floor(Math.max(0, availableWidth - borderReserve) / slotWidth);
@@ -108,30 +103,38 @@ export default function PaginationBar({
         normalizedTotalPages > 0 ? clampPage(defaultPage, normalizedTotalPages) : 1
     );
     const [availableWidth, setAvailableWidth] = useState<number>(getWindowWidth);
+    const [slotWidth, setSlotWidth] = useState<number>(() => getWindowWidth() < 576 ? 38 : 46);
     const containerRef = useRef<HTMLElement | null>(null);
 
     useEffect(() => {
         const element = containerRef.current;
 
-        const updateWidth = () => {
-            const measured = element?.getBoundingClientRect().width ?? 0;
-            setAvailableWidth(measured > 0 ? measured : getWindowWidth());
+        const updateLayout = () => {
+            const measuredWidth = element?.getBoundingClientRect().width ?? 0;
+            if (measuredWidth > 0) {
+                setAvailableWidth(measuredWidth);
+            }
+
+            const measuredSlotWidth = Array.from(
+                element?.querySelectorAll<HTMLElement>('.ot-pagination-bar__item') ?? []
+            ).reduce((maxWidth, item) => Math.max(maxWidth, item.getBoundingClientRect().width), 0);
+            if (measuredSlotWidth > 0) {
+                setSlotWidth(Math.ceil(measuredSlotWidth));
+            }
         };
 
         let resizeObserver: ResizeObserver | undefined;
         if (typeof ResizeObserver !== 'undefined' && element) {
-            resizeObserver = new ResizeObserver((entries) => {
-                const width = entries[0]?.contentRect.width ?? 0;
-                setAvailableWidth(width > 0 ? width : getWindowWidth());
-            });
+            resizeObserver = new ResizeObserver(updateLayout);
             resizeObserver.observe(element);
         }
 
-        window.addEventListener('resize', updateWidth);
+        window.addEventListener('resize', updateLayout);
+        updateLayout();
 
         return () => {
             resizeObserver?.disconnect();
-            window.removeEventListener('resize', updateWidth);
+            window.removeEventListener('resize', updateLayout);
         };
     }, [normalizedTotalPages]);
 
@@ -140,7 +143,7 @@ export default function PaginationBar({
     }
 
     const activePage = clampPage(currentPage ?? internalPage, normalizedTotalPages);
-    const maxSlots = calculateMaxSlots(availableWidth, normalizedTotalPages);
+    const maxSlots = calculateMaxSlots(availableWidth, slotWidth);
     const items = getPaginationItems(normalizedTotalPages, activePage, maxSlots);
 
     const handleSelectPage = (page: number) => {
