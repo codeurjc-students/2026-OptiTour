@@ -41,7 +41,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
-@RequestMapping("/point-of-interest")
+@RequestMapping("/api/v1/point-of-interest")
 public class PointOfInterestController {
 
     private final PointOfInterestService service;
@@ -88,7 +88,7 @@ public class PointOfInterestController {
         List<Image> images = imageService.createImageList(streams);
         images = service.addImagesToPoi(id, images);
 
-        URI location = fromCurrentContextPath().path("/image/{id}").buildAndExpand(images.get(0).getId()).toUri();
+        URI location = fromCurrentContextPath().path("/api/v1/image/{id}").buildAndExpand(images.get(0).getId()).toUri();
 
         return ResponseEntity.created(location).body(imageMapper.toDTOs(images));
     }
