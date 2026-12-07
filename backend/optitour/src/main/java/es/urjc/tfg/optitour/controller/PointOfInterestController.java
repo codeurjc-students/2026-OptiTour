@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import static org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentRequest;
+import static org.springframework.web.servlet.support.ServletUriComponentsBuilder.fromCurrentContextPath;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -87,7 +88,7 @@ public class PointOfInterestController {
         List<Image> images = imageService.createImageList(streams);
         images = service.addImagesToPoi(id, images);
 
-        URI location = fromCurrentRequest().build().toUri();
+        URI location = fromCurrentContextPath().path("/image/{id}").buildAndExpand(images.get(0).getId()).toUri();
 
         return ResponseEntity.created(location).body(imageMapper.toDTOs(images));
     }
