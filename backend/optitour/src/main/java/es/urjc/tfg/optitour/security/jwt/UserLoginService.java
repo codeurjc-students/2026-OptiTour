@@ -43,15 +43,16 @@ public class UserLoginService {
 		UserDetails user = userDetailsService.loadUserByUsername(email);
 
 		HttpHeaders responseHeaders = new HttpHeaders();
-		var newAccessToken = jwtTokenProvider.generateAccessToken(user);
-		var newRefreshToken = jwtTokenProvider.generateRefreshToken(user);
-
-		response.addCookie(buildTokenCookie(TokenType.ACCESS, newAccessToken));
-		response.addCookie(buildTokenCookie(TokenType.REFRESH, newRefreshToken));
+		addTokenCookies(response, user);
 
 		AuthResponse loginResponse = new AuthResponse(AuthResponse.Status.SUCCESS,
 				"Auth successful. Tokens are created in cookie.");
 		return ResponseEntity.ok().headers(responseHeaders).body(loginResponse);
+	}
+
+	public void renewTokens(HttpServletResponse response, String email) {
+		UserDetails user = userDetailsService.loadUserByUsername(email);
+		addTokenCookies(response, user);
 	}
 
 	public ResponseEntity<AuthResponse> refresh(HttpServletResponse response, String refreshToken) {
@@ -96,6 +97,11 @@ public class UserLoginService {
 		cookie.setAttribute("SameSite", sameSiteCookie);
 		cookie.setSecure(secureCookie);
 		return cookie;
+	}
+
+	private void addTokenCookies(HttpServletResponse response, UserDetails user) {
+		response.addCookie(buildTokenCookie(TokenType.ACCESS, jwtTokenProvider.generateAccessToken(user)));
+		response.addCookie(buildTokenCookie(TokenType.REFRESH, jwtTokenProvider.generateRefreshToken(user)));
 	}
 
 	private Cookie removeTokenCookie(TokenType type) {
