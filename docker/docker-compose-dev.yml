@@ -1,0 +1,39 @@
+services:
+  db:
+    image: mysql:9.6
+    container_name: optitour-db
+    environment:
+      MYSQL_DATABASE: optitour
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-tfgOptitour}
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p$$MYSQL_ROOT_PASSWORD" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    networks:
+      - optitour-net
+
+  app:
+    image: marcoshm851/optitour:dev
+    container_name: optitour-app
+    depends_on:
+      db:
+        condition: service_healthy # Wait MySQL to accept conections
+    ports:
+      - "443:443"
+    environment:
+      SERVER_PORT: 443
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/optitour?allowPublicKeyRetrieval=true&useSSL=false
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: ${MYSQL_ROOT_PASSWORD:-tfgOptitour}
+    networks:
+      - optitour-net
+
+volumes:
+  mysql-data:
+
+networks:
+  optitour-net:
