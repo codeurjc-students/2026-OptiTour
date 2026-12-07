@@ -903,3 +903,70 @@ De este modo, la IA crea el fichero `tour-builder.tsx` para mover código a él,
 * **Herramienta:** Chat de Visual Studio Code
 * **Modelo concreto:** GitHub Copilot
 * **Cómo ha sido usada:** Durante la implementación de estas etiquetas de administrador, se detecta que los test de integración de frontend dejan rastro en la base de datos utilizada durante el desarrollo. Se le pide a la IA que maneje esta situación para que la base de datos quede intacta tras ejecutar estos test. La IA añade varias funciones en el fichero `integration-test-setup.ts` para manejar este problema, por lo que ahora no queda rastro de la ejecución de los test en la base de datos.
+
+---
+
+* **Fecha:** 6/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Eliminar posibilidad de crear tours y pois mediante API REST
+* **Herramienta:** Chat de Visual Studio Code
+* **Modelo concreto:** GitHub Copilot
+* **Cómo ha sido usada:** Durante el pulido final de la fase 3, se detecta que es posible crear tours y puntos de interés sin imágnes, mediante la API REST, ya que desde el cliente web esto no es posible. Se le pregunta a la IA cómo se puede resolver este problema sin tener que rediseñar todos los endpoints para que acepten datos y ficheros simultáneamente. La IA propone mantener los endpoints de creación y adición de imágenes por separado, pero que los objetos creados sin imagen queden temporalmente "bloqueados". De este modo, los tours y los puntos de interés sin imagen se consideran incompletos: quedan guardados en base de datos a la espera de ser completados con al menos una imagen, y la IA añade varios filtros (con sentencias condicionales) en los servicios, controladores y repositorios para asegurar que el cliente web nunca recibirá estos datos. Ni siquiera serán tratados como existentes al buscarlos directamente por url utilizando su id. De esta forma, se obliga al usuario de la API a añadir siempre una imagen a los tours y puntos de interés creados, sin necesidad de rediseñar los endpoints separados que ya existían.
+
+---
+
+* **Fecha:** 7/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Corrección de error: la sesión se cerraba al editar el correo electrónico de un usuario registrado
+* **Herramienta:** Chat de Visual Studio Code
+* **Modelo concreto:** GitHub Copilot
+* **Cómo ha sido usada:** Durante la revisión final de la fase 3, se detecta un error que causa un cierre de sesión al editar el correo electrónico de un usuario. Se le pregunta a la IA por qué sucede esto, y responde que es debido a que el token JWT depende del correo electrónico del usuario que ha iniciado sesión, por lo que al cambiarlo y pasar el correo a ser inexistente, la sesión termina cerrando al no saber a quién corresponde el correo antiguo. La IA lo arregla haciendo que se refresque el token en el endpoint de edición, generando las siguientes líneas: (`UserController.java`, lineas 159-163):
+
+```java
+User updatedUser = userService.editLoggedUser(loggedEmail, editedUser);
+        if (!updatedUser.getEmail().equals(loggedEmail)) {
+            userLoginService.renewTokens(response, updatedUser.getEmail());
+        }
+        return mapper.toDTO(updatedUser);
+```
+
+Y las siguientes líneas en el servicio de login: (`UserLoginService.java`, lineas 53-55):
+
+```java
+public void renewTokens(HttpServletResponse response, String email) {
+		UserDetails user = userDetailsService.loadUserByUsername(email);
+		addTokenCookies(response, user);
+	}
+```
+(`UserLoginService.java`, lineas 102-106)
+```java
+	private void addTokenCookies(HttpServletResponse response, UserDetails user) {
+		response.addCookie(buildTokenCookie(TokenType.ACCESS, jwtTokenProvider.generateAccessToken(user)));
+		response.addCookie(buildTokenCookie(TokenType.REFRESH, jwtTokenProvider.generateRefreshToken(user)));
+	}
+```
+
+---
+
+* **Fecha:** 7/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Corrección de error: la sesión se cerraba al editar el correo electrónico de un usuario registrado
+* **Herramienta:** Chat de Visual Studio Code
+* **Modelo concreto:** GitHub Copilot
+* **Cómo ha sido usada:** Durante la revisión final de la fase 3, se detecta un error gráfico en el constructor de tours, que causaba que al añadir puntos de interés adicionales (a parte de los generados por `SampleDataService.java`), el frontend recibía la nueva página, pero debido a un desajuste en la relación entre el componente de la barra de botones de paginación y el tamaño de la pantalla, no se dibujaba el botón nuevo, por lo que en ordenadores portátiles o tablets no era posible añadir puntos de interés nuevos a un tour. La IA lo resulve añadiendo código javascript que ajusta el tamaño del componente, generando las siguientes líneas: (`pagination-bar.tsx`, lineas 112-123):
+
+```tsx
+const updateLayout = () => {
+            const measuredWidth = element?.getBoundingClientRect().width ?? 0;
+            if (measuredWidth > 0) {
+                setAvailableWidth(measuredWidth);
+            }
+
+            const measuredSlotWidth = Array.from(
+                element?.querySelectorAll<HTMLElement>('.ot-pagination-bar__item') ?? []
+            ).reduce((maxWidth, item) => Math.max(maxWidth, item.getBoundingClientRect().width), 0);
+            if (measuredSlotWidth > 0) {
+                setSlotWidth(Math.ceil(measuredSlotWidth));
+            }
+};
+```
