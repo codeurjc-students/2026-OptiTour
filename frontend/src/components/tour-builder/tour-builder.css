@@ -85,7 +85,7 @@
     padding: 1rem;
 }
 
-.ot-route-builder__form-card--create > .ot-panel-subtitle {
+.ot-route-builder__form-card > .ot-panel-subtitle {
     margin-top: 0;
 }
 
