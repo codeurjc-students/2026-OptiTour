@@ -46,6 +46,7 @@ import es.urjc.tfg.optitour.repository.UserRepository;
 import es.urjc.tfg.optitour.security.jwt.LoginRequest;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
+import io.restassured.response.Response;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public class UserControllerE2ETest extends BaseIntegrationTest {
@@ -390,7 +391,7 @@ public class UserControllerE2ETest extends BaseIntegrationTest {
 
                 UserEditDTO editedUser = new UserEditDTO("updated@example.com", "123 456 789", "updated");
 
-                UserDTO updatedUser = given()
+                Response response = given()
                                 .cookie("AuthToken", userToken)
                                 .contentType(ContentType.JSON)
                                 .body(editedUser)
@@ -398,11 +399,47 @@ public class UserControllerE2ETest extends BaseIntegrationTest {
                                 .put("/api/v1/user/")
                                 .then()
                                 .statusCode(200)
-                                .extract().as(UserDTO.class);
+                                .extract().response();
+                UserDTO updatedUser = response.as(UserDTO.class);
 
                 assertEquals(editedUser.email(), updatedUser.email());
                 assertEquals(editedUser.phoneNumber(), updatedUser.phoneNumber());
                 assertEquals(editedUser.userName(), updatedUser.userName());
+                assertNotNull(response.getCookie("AuthToken"));
+                assertNotNull(response.getCookie("RefreshToken"));
+
+                given()
+                                .cookie("AuthToken", response.getCookie("AuthToken"))
+                                .multiPart("file", "profile-image.jpg",
+                                                "new image".getBytes(StandardCharsets.UTF_8), "image/jpeg")
+                                .when()
+                                .post("/api/v1/user/" + updatedUser.id() + "/image")
+                                .then()
+                                .statusCode(201);
+
+                given()
+                                .cookie("AuthToken", response.getCookie("AuthToken"))
+                                .when()
+                                .get("/api/v1/auth/logged")
+                                .then()
+                                .statusCode(200)
+                                .body("email", equalTo(editedUser.email()));
+
+                String refreshedAuthToken = given()
+                                .cookie("RefreshToken", response.getCookie("RefreshToken"))
+                                .when()
+                                .post("/api/v1/auth/refresh")
+                                .then()
+                                .statusCode(200)
+                                .extract().cookie("AuthToken");
+
+                given()
+                                .cookie("AuthToken", refreshedAuthToken)
+                                .when()
+                                .get("/api/v1/auth/logged")
+                                .then()
+                                .statusCode(200)
+                                .body("email", equalTo(editedUser.email()));
         }
 
         @Test

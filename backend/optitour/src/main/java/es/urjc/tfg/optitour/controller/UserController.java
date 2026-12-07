@@ -39,9 +39,11 @@ import es.urjc.tfg.optitour.mapper.PasswordMapper;
 import es.urjc.tfg.optitour.mapper.UserMapper;
 import es.urjc.tfg.optitour.model.Image;
 import es.urjc.tfg.optitour.model.User;
+import es.urjc.tfg.optitour.security.jwt.UserLoginService;
 import es.urjc.tfg.optitour.service.ImageService;
 import es.urjc.tfg.optitour.service.UserService;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -61,13 +63,17 @@ public class UserController {
 
     private final PasswordMapper passwordMapper;
 
+    private final UserLoginService userLoginService;
+
     public UserController(UserService userService, PasswordEncoder encoder, UserMapper mapper,
-            ImageService imageService, ImageMapper imageMapper, PasswordMapper passwordMapper) {
+            ImageService imageService, ImageMapper imageMapper, PasswordMapper passwordMapper,
+            UserLoginService userLoginService) {
         this.userService = userService;
         this.mapper = mapper;
         this.imageService = imageService;
         this.imageMapper = imageMapper;
         this.passwordMapper = passwordMapper;
+        this.userLoginService = userLoginService;
     }
 
     @GetMapping("/{id}/image")
@@ -147,9 +153,14 @@ public class UserController {
     }
 
     @PutMapping("/")
-    public UserDTO editUser(@Valid @RequestBody UserEditDTO editedUser, HttpServletRequest request) {
+    public UserDTO editUser(@Valid @RequestBody UserEditDTO editedUser, HttpServletRequest request,
+            HttpServletResponse response) {
         String loggedEmail = request.getUserPrincipal().getName();
-        return mapper.toDTO(userService.editLoggedUser(loggedEmail, editedUser));
+        User updatedUser = userService.editLoggedUser(loggedEmail, editedUser);
+        if (!updatedUser.getEmail().equals(loggedEmail)) {
+            userLoginService.renewTokens(response, updatedUser.getEmail());
+        }
+        return mapper.toDTO(updatedUser);
     }
 
     @PutMapping("/password")
