@@ -330,7 +330,7 @@ public class TourServiceClientE2ETest {
 
     @Test
     @DisplayName("Checks if tour deletion workflow works properly")
-    public void delteTourClientE2ETest() throws Exception {
+    public void deleteTourClientE2ETest() throws Exception {
         String testTourName = "Test tour deletion " + System.currentTimeMillis();
         Tour createdTour = new Tour(testTourName, "Tour created for the deletion E2E test.",
                 new ArrayList<>(), 0.0, true);
@@ -344,9 +344,29 @@ public class TourServiceClientE2ETest {
         login("admin@optitour.com", "Admin1234");
 
         wait.until(urlToBe("http://localhost:5173/admin/tours"));
-        int lastPage = (int) Math.ceil(tourRepository.count() / 10.0);
-        if (lastPage > 1) {
-            wait.until(elementToBeClickable(By.cssSelector("button[aria-label='Página " + lastPage + "']"))).click();
+        wait.until(visibilityOfElementLocated(By.className("ot-tour-list-item")));
+
+        List<WebElement> pageButtons = driver
+                .findElements(By.cssSelector(".ot-pagination-bar button.ot-pagination-bar__btn"));
+        if (pageButtons.size() > 1) {
+            String lastPageAriaLabel = pageButtons.get(pageButtons.size() - 1).getAttribute("aria-label");
+            By targetPageSelector = By
+                    .cssSelector("button[aria-label='" + lastPageAriaLabel + "'][aria-current='page']");
+            wait.until(d -> {
+                if (!d.findElements(targetPageSelector).isEmpty()) {
+                    return true;
+                }
+                if (d.findElements(By.className("ot-spinner-wrap")).isEmpty()) {
+                    List<WebElement> buttons = d
+                            .findElements(By.cssSelector(".ot-pagination-bar button.ot-pagination-bar__btn"));
+                    if (!buttons.isEmpty()) {
+                        WebElement btn = buttons.get(buttons.size() - 1);
+                        ((JavascriptExecutor) d).executeScript("arguments[0].scrollIntoView({block: 'center'});", btn);
+                        ((JavascriptExecutor) d).executeScript("arguments[0].click();", btn);
+                    }
+                }
+                return !d.findElements(targetPageSelector).isEmpty();
+            });
         }
 
         WebElement testTour = wait.until(visibilityOfElementLocated(By.xpath(

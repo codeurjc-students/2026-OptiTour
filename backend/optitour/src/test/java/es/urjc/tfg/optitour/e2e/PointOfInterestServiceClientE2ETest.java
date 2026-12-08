@@ -272,6 +272,7 @@ public class PointOfInterestServiceClientE2ETest {
         driver.get("http://localhost:5173/admin/poi");
         login("admin@optitour.com", "Admin1234");
 
+        wait.until(visibilityOfElementLocated(By.className("ot-list-item__title")));
         WebElement ammountCard = wait.until(visibilityOfElementLocated(By.className("ot-stat-card__value")));
         assertEquals(repository.count(), Integer.parseInt(ammountCard.getText()));
     }

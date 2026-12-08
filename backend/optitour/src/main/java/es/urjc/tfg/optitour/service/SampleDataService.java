@@ -153,7 +153,7 @@ public class SampleDataService {
         }
 
         @EventListener(ApplicationReadyEvent.class)
-        @Transactional
+        @Transactional(rollbackFor = IOException.class)
         public void init() throws IOException {
                 if (userRepository.findByEmail("admin@optitour.com").isEmpty()) {
                         User admin = new User("admin@optitour.com", passwordEncoder.encode("Admin1234"), "Admin",

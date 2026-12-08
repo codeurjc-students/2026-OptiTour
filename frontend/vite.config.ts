@@ -48,7 +48,18 @@ export default defineConfig(() => {
     test: {
       environment: 'jsdom',
       globals: true,
-      include: ['test/**/*test.tsx']
+      include: ['test/**/*test.tsx'],
+      coverage: {
+        provider: 'v8',
+        include: ['src/**/*.{ts,tsx}'],
+        exclude: [
+          'src/assets/**',
+          'src/styles/**',
+          '**/*.css',
+          '**/*.d.ts',
+          'src/dto/**'
+        ]
+      }
     }
   }
 })
