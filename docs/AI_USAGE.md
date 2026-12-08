@@ -970,3 +970,66 @@ const updateLayout = () => {
             }
 };
 ```
+---
+
+* **Fecha:** 8/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Corrección de error en el test E2E de cliente de borrado de tours
+* **Herramienta:** Cuaderno de Google Gemini
+* **Modelo concreto:** Google Gemini 3.1 Pro
+* **Cómo ha sido usada:** Se recurre a la IA para obtener información de cómo implementar los workflows de entrega continua sin repetir lógica. La IA responde sugiriendo usar un workflow reutilizable, el cual contiene el procedimiento para construir y publicar tanto la imagen docker de la aplicación como el docker compose con la base de datos (`docker-publish-reusable.yml`). Este workflow se reutiliza en `cd.yml`, aceptando diferentes tags como input según el workflow se dispare con un merge a main, un workflow dispatch o una release. La IA también ayuda con la generación de scripts de bash para facilitar estas tareas.
+
+---
+
+* **Fecha:** 8/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Obtener información sobre cómo analizar la cobertura de test en frontend
+* **Herramienta:** Google Antigravity
+* **Modelo concreto:** Google Gemini 3.1 Pro
+* **Cómo ha sido usada:** Se utiliza la IA desde la web para preguntarle cómo obtener un informe de cobertura de código parecido al que genera Jacoco. La IA responde recomendando el uso del proveedor de cobertura de Vitest  `@vitest/coverage-v8`. Con el uso de este módulo, es posible generar un informe HTML similar al de Jacoco, mediante el siguiente comando de terminal:
+
+```bash
+npx vitest run --coverage
+```
+
+---
+
+* **Fecha:** 8/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Corrección de error en el test E2E de cliente de borrado de tours
+* **Herramienta:** Google Antigravity
+* **Modelo concreto:** Google Gemini 3.1 Pro
+* **Cómo ha sido usada:** Se utiliza el agente para diagnosticar el `TimeoutException` en `TourServiceClientE2ETest`.`deleteTourClientE2ETest`. La IA identifica una condición de carrera al pulsar el botón de la última página durante el renderizado inicial y las animaciones de la lista en /admin/tours, así como la dependencia de tourRepository.count() para calcular la última página. Con ayuda del agente se modificó el test para esperar a la carga de la lista inicial, obtener el botón de la última página directamente de `.ot-pagination-bar`, hacer scroll y clic dentro de un `wait.unti`l reintentando de forma segura cuando el spinner no está activo, verificando que el botón queda marcado con `aria-current='page'` antes de buscar el tour a eliminar. La IA generera las siguientes líneas (TourServiceClientE2ETest, lineas 347-369):
+
+```java
+        List<WebElement> pageButtons = driver
+                .findElements(By.cssSelector(".ot-pagination-bar button.ot-pagination-bar__btn"));
+        if (pageButtons.size() > 1) {
+            String lastPageAriaLabel = pageButtons.get(pageButtons.size() - 1).getAttribute("aria-label");
+            By targetPageSelector = By
+                    .cssSelector("button[aria-label='" + lastPageAriaLabel + "'][aria-current='page']");
+            wait.until(d -> {
+                if (!d.findElements(targetPageSelector).isEmpty()) {
+                    return true;
+                }
+                if (d.findElements(By.className("ot-spinner-wrap")).isEmpty()) {
+                    List<WebElement> buttons = d
+                            .findElements(By.cssSelector(".ot-pagination-bar button.ot-pagination-bar__btn"));
+                    if (!buttons.isEmpty()) {
+                        WebElement btn = buttons.get(buttons.size() - 1);
+                        ((JavascriptExecutor) d).executeScript("arguments[0].scrollIntoView({block: 'center'});", btn);
+                        ((JavascriptExecutor) d).executeScript("arguments[0].click();", btn);
+                    }
+                }
+                return !d.findElements(targetPageSelector).isEmpty();
+            });
+```
+
+---
+
+* **Fecha:** 8/12/2026
+* **Fase:** Fase 3
+* **Objetivo:** Corrección de error en test de Selenium de contador en gestor de puntos de interés.
+* **Herramienta:** Google Antigravity
+* **Modelo concreto:** Google Gemini 3.1 Pro
+* **Cómo ha sido usada:** Se utiliza la IA para encontrar la causa de un error en `PointOfInterestServiceClientE2ETest`, en el test `poiManagementAmmountClientE2ETest`. La IA determina que el error es debido a que el componente `StatCard` siempre renderiza primero a 0 el contador. Para arreglaro, la IA espera a que el título primero esté disponible, usando `.ot-list-item__title`, para asegurar que cuando se lea el valor del contador ya haya subido a la cifra esperada.
