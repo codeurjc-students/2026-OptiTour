@@ -26,3 +26,6 @@ dist-ssr
 
 # React Router v7 / Remix generated files
 .react-router/
+
+# Vitest coverage reports
+coverage/
