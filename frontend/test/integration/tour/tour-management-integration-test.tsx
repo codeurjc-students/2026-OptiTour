@@ -78,11 +78,15 @@ test('Checks if poi is delete from database correctly', async () => {
         throw new Error(`Could not find newly created tour ${testTour.id} in the paginated list.`);
     }
 
-    render(
+    const { container } = render(
         <MemoryRouter>
             <TourManagement />
         </MemoryRouter>
     );
+
+    await waitFor(() => {
+        expect(container.querySelectorAll(".ot-tour-list-item").length).toBe(10);
+    }, { timeout: 10000 });
 
     if (targetPage > 0) {
         fireEvent.click(await screen.findByRole("button", { name: `Página ${targetPage + 1}` }));

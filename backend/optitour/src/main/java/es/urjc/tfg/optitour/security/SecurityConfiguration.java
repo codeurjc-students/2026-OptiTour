@@ -56,42 +56,42 @@ public class SecurityConfiguration {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authenticationProvider(authenticationProvider())
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(HttpMethod.POST, "/user/").anonymous()
-                        .requestMatchers(HttpMethod.POST, "/auth/login").anonymous()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/user/").anonymous()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/login").anonymous()
 
                         // PRIVATE ENDPOINTS
                         // User endpoints
-                        .requestMatchers(HttpMethod.GET, "/user/").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/user/date").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/user/banned").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/user/admin").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/user/password").hasAnyRole("USER", "ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/user/*").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/user/*").hasAnyRole("USER", "ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/user/*/ban").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/user/").hasAnyRole("USER", "ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/user/**").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/user/").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/user/date").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/user/banned").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/user/admin").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/user/password").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/user/*").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/user/*").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/user/*/ban").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/user/").hasAnyRole("USER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/user/**").authenticated()
                         // Point of interest endpoints
-                        .requestMatchers(HttpMethod.GET, "/point-of-interest/").hasAnyRole("ADMIN", "USER")
-                        .requestMatchers(HttpMethod.GET, "/point-of-interest/date").hasAnyRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/point-of-interest/").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.DELETE, "/point-of-interest/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/point-of-interest/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/point-of-interest/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/point-of-interest/").hasAnyRole("ADMIN", "USER")
+                        .requestMatchers(HttpMethod.GET, "/api/v1/point-of-interest/date").hasAnyRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/point-of-interest/").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/point-of-interest/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/point-of-interest/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/point-of-interest/**").hasRole("ADMIN")
                         // Tour endpoints
-                        .requestMatchers(HttpMethod.DELETE, "/tour/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/tour/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/api/v1/tour/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/v1/tour/**").hasRole("ADMIN")
                         // Tour creation will be admin-only by the moment.
                         // It will allow users to create tours when prvate tours are implemented in
                         // Phase 4
-                        .requestMatchers(HttpMethod.POST, "/tour/").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.POST, "/tour/*/image").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/tour/").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/v1/tour/*/image").hasRole("ADMIN")
 
                         // PUBLIC ENDPOINTS
-                        .requestMatchers(HttpMethod.POST, "/auth/logout").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/refresh").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/logout").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/auth/refresh").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/user/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/user/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/**").permitAll());
 
         http.addFilterBefore(jwtRequestFilter, UsernamePasswordAuthenticationFilter.class);
@@ -99,6 +99,5 @@ public class SecurityConfiguration {
         http.sessionManagement(management -> management.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
 
         return http.build();
-
     }
 }

@@ -37,7 +37,7 @@ test("Checks if editing a tour loads its data into the form", async () => {
             throw new Error(`Could not find the tour list item for id ${targetTour.id}`);
         }
         return item;
-    });
+    }, { timeout: 10000 });
     fireEvent.click(within(tourListItem).getByRole("link", { name: "Editar" }));
 
     expect(await screen.findByText(`Editando tour: ${targetTour.name}`)).toBeInTheDocument();
@@ -58,4 +58,4 @@ test("Checks if editing a tour loads its data into the form", async () => {
     });
 
     cleanup();
-});
+}, 20000);

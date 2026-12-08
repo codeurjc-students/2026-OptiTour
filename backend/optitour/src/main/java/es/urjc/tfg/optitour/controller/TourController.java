@@ -38,7 +38,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
-@RequestMapping("/tour")
+@RequestMapping("/api/v1/tour")
 public class TourController {
     private final TourService service;
     private final TourMapper mapper;
@@ -87,7 +87,7 @@ public class TourController {
         List<Image> images = imageService.createImageList(streams);
         images = service.addImagesToTour(id, images);
 
-        URI location = fromCurrentContextPath().path("/image/{id}").buildAndExpand(images.get(0).getId()).toUri();
+        URI location = fromCurrentContextPath().path("/api/v1/image/{id}").buildAndExpand(images.get(0).getId()).toUri();
         return ResponseEntity.created(location).body(imageMapper.toDTOs(images));
     }
 

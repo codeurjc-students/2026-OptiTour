@@ -1,0 +1,65 @@
+name: Continuous Delivery with DockerHub
+
+on:
+  push:
+    branches:
+      - main
+  release:
+    types:
+      - published
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: 'Branch to generate the build from'
+        required: true
+        default: 'main'
+        type: string
+      commit:
+        description: 'Concrete commit SHA (leave empty to use the latest commit on the branch)'
+        required: false
+        default: ''
+        type: string
+
+jobs:
+  publish-dev:
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/docker-publish-reusable.yml
+    with:
+      tags: dev
+    secrets: inherit
+
+  publish-release:
+    if: github.event_name == 'release'
+    uses: ./.github/workflows/docker-publish-reusable.yml
+    with:
+      tags: ${{ github.event.release.tag_name }},latest
+    secrets: inherit
+
+  prepare-manual-build:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      target_ref: ${{ steps.meta.outputs.target_ref }}
+      custom_tag: ${{ steps.meta.outputs.custom_tag }}
+    steps:
+      - name: Checkout to resolve commit SHA
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.commit != '' && inputs.commit || inputs.branch }}
+
+      - name: Generate dynamic tag
+        id: meta
+        run: |
+          SAFE_BRANCH=$(echo "${{ inputs.branch }}" | sed 's/[^a-zA-Z0-9._-]/-/g')
+          TIMESTAMP=$(date -u +'%Y%m%d-%H%M')
+          SHORT_SHA=$(git rev-parse --short HEAD)
+          echo "target_ref=${{ inputs.commit != '' && inputs.commit || inputs.branch }}" >> $GITHUB_OUTPUT
+          echo "custom_tag=${SAFE_BRANCH}-${TIMESTAMP}-${SHORT_SHA}" >> $GITHUB_OUTPUT
+
+  publish-manual:
+    needs: prepare-manual-build
+    uses: ./.github/workflows/docker-publish-reusable.yml
+    with:
+      tags: ${{ needs.prepare-manual-build.outputs.custom_tag }}
+      ref: ${{ needs.prepare-manual-build.outputs.target_ref }}
+    secrets: inherit

@@ -50,7 +50,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
-@RequestMapping("/user")
+@RequestMapping("/api/v1/user")
 public class UserController {
 
     private final UserService userService;
@@ -104,7 +104,7 @@ public class UserController {
     public ResponseEntity<UserDTO> signupAdmin(@Valid @RequestBody UserCreateDTO newAdminDTO) {
         User newAdmin = userService.signupUser(newAdminDTO, "USER", "ADMIN");
         UserDTO responseDTO = mapper.toDTO(newAdmin);
-        URI location = fromCurrentContextPath().path("/user/{id}").buildAndExpand(newAdmin.getId()).toUri();
+        URI location = fromCurrentContextPath().path("/api/v1/user/{id}").buildAndExpand(newAdmin.getId()).toUri();
         return ResponseEntity.created(location).body(responseDTO);
     }
 
@@ -126,7 +126,7 @@ public class UserController {
         Image image = imageService.createImage(imageFile.getInputStream());
         userService.addImageToUser(id, image, loggedEmail);
 
-        URI location = fromCurrentContextPath().path("/user/{id}/image").buildAndExpand(id).toUri();
+        URI location = fromCurrentRequest().build().toUri();
 
         return ResponseEntity.created(location).body(imageMapper.toDTO(image));
     }
