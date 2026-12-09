@@ -65,6 +65,10 @@
   - [Algoritmo o consulta avanzada](#algoritmo-o-consulta-avanzada)
 - [Guía de desarrollo](#guía-de-desarrollo)
   - [Introducción](#introducción)
+    - [Arquitectura](#arquitectura)
+      - [Modelado de datos](#modelado-de-datos)
+      - [Arquitectura del backend](#arquitectura-del-backend)
+    - [Uso de la API REST](#uso-de-la-api-rest)
     - [Ejecución y edición de código](#ejecución-y-edición-de-código)
     - [Ejecución del artefacto OCI a partir de Docker compose](#ejecución-del-artefacto-oci-a-partir-de-docker-compose)
       - [Requisitos previos e instalación](#requisitos-previos-e-instalación)
@@ -74,7 +78,6 @@
       - [Gestión de los datos de ejemplo y persistencia de la base de datos](#gestión-de-los-datos-de-ejemplo-y-persistencia-de-la-base-de-datos)
     - [Despliegue en servidor externo o proveedor Cloud](#despliegue-en-servidor-externo-o-proveedor-cloud)
     - [Uso de herramientas](#uso-de-herramientas)
-    - [Uso de la API REST](#uso-de-la-api-rest)
     - [Ejecución de las pruebas](#ejecución-de-las-pruebas)
 
 ## Descripción general
@@ -484,6 +487,8 @@ En general, la arquitectura de OptiTour se divide en tres partes diferentes:
 - **Servidor**: Es la parte encargada de manipular y enviar los datos al cliente cuando los necesita. Funciona por medio de una API REST.
 - **Base de Datos**: Sistema de persistencia utilizado para almacenar los datos de la aplicación de manera ordenada.
 
+Actualmente, la aplicación se trata de un producto mínimo viable, encontrándose en su versión 0.1. Las funcionalidades implementadas se detallan en [Funcionalidad de la versión 0.1](#funcionalidades-detalladas-de-la-versión-01)
+
 A continuación se presenta un resumen más detallado de las herramientas y tecnologías utilizadas durante el desarrollo:
 
 - **Tipo**: Aplicación Web SPA
@@ -501,6 +506,7 @@ A continuación se presenta un resumen más detallado de las herramientas y tecn
         - Markdown All in One. (https://marketplace.visualstudio.com/items?itemName=yzhang.markdown-all-in-one): Usada para la generación automática del índice de este documento.
         - Spring Boot Extension Pack (Spring Boot Dashboard, Spring Boot Tools, Spring Initializr Java Support) (https://marketplace.visualstudio.com/items?itemName=vmware.vscode-boot-dev-pack)
         - Vitest (https://marketplace.visualstudio.com/items?itemName=vitest.explorer)
+    - **Agentes de IA con acceso a los ficheros del proyecto**: Google Antigravity (https://antigravity.google/) y  GitHub Copilot desde el chat integrado de Visual Studio Code (https://github.com/features/copilot)
 
 - **Arquitectura de despliegue**
     - OptiTour sigue una arquitectura cliente-servidor ubicada en dos procesos principales, empaquetados de manera independiente mediante Docker:
@@ -520,11 +526,13 @@ A continuación se presenta un resumen más detallado de las herramientas y tecn
           ![Prueba End to End del cliente](docs/images/tour-service-e2e-client-test.png)
         - **Pruebas de sistema End to End para el servidor**: Se utiliza RestAssured. (https://rest-assured.io/) para comprobar que el endpoint /tour/all de la API responde con los datos correctos ante una petición. Se utiliza Testcontainers de nuevo para la base de datos. Para que el test pase, se necesita que la máquina esté ejecutando el servidor y Docker.
           ![Prueba End to End del servidor](docs/images/tour-service-e2e-test.png)
+        - **Herramienta de cobertura de código**: Se utiliza Jacoco (https://www.eclemma.org/jacoco/) para generar el informe de cobertura de código de la suite de tests.
     - **Controles de calidad en el cliente**: En ambos tipos se utiliza Vitest. (https://vitest.dev/)
         - **Test unitario**: Se prueba que el componente Index es capaz de renderizar los datos que llegan a través de la petición que realiza tour-service. Para ello, se utilizan los dobles que ofrece Vitest para doblar la base de datos.
           ![Test unitario del cliente](docs/images/tour-service-client-unit-test.png)
         - **Test de integración**: Se prueba la integración del cliente con el servidor, comprobando si el cliente realiza la petición correctamente y si es capaz de extraer y renderizar los datos recibidos. Para que este test pase se necesita que la máquina esté ejecutando el servidor.
           ![Test de integración del cliente](docs/images/tour-service-client-integration-test.png)
+        - **Cobertura de código (Test Coverage)**: Se mide mediante el proveedor nativo de cobertura de V8 para Vitest (`@vitest/coverage-v8`), evaluando el porcentaje de sentencias, ramas, funciones y líneas cubiertas sobre los componentes y servicios de la aplicación.
 - **Despliegue**:
     - **Empaquetado**: Tanto en el *frontend* como en el *backend*, la aplicación se empaquetará mediante contenedores Docker (https://www.docker.com/). Para la orquestación de estos servicios y la base de datos, se utilizará Docker Compose.
     - **Entorno de despliegue**: Se utilizará la infraestructura de Microsoft Azure para el despliegue.
@@ -532,6 +540,51 @@ A continuación se presenta un resumen más detallado de las herramientas y tecn
     - **Gestión de tareas**: GitHub Issues y GitHub Projects con gestión visual mediante tablero.
     - **Git**: Se ha utilizado un repositorio Git (por medio de GitHub). Se utiliza GitHub Flow como estrategia de ramas, de modo que los commits sólo se realizarán en ramas feature/* y fix/*, debiendo mezclar a main mediante Pull Request.
     - **Integración Continua**: Se utilizan workflows de GitHub Actions para ejecutar los test unitarios con cada commit en ramas diferentes a main y para ejecutar todos los test cada vez que se quiera mezclar una rama con main (es decir, se abra una Pull Request).
+
+### Arquitectura
+
+En esta sección se muestra la arquitectura de OptiTour, explicando la organización del modelo de datos, así como del cliente y del servidor, mediante diagramas de clases UML.
+
+#### Modelado de datos
+
+![data-model-diagram](docs/images/diagrams/data-model-diagram.jpg)
+
+Se explican a continuación las clases utilizadas:
+
+- **User**: Representa las cuentas de usuario. Actualmente no tiene relaciones con el resto del modelo, pero en versiones posteriores tendrá relaciones de asociación entre usuarios y con la clase Tour (para los tour privados). Se utiliza para que los usuarios puedan registrarse e identificarse en el sistema. Los usuarios tienen su propia imagen de perfil como atributo.
+- **PointOfInterest**: Representa la entidad Punto de Interés. Se trata de lugares turísticos destacados que los usuarios de OptiTour tienen interés en visitar. Se incluyen en los Tour, y deben tener asociada al menos una imagen.
+- **Tour**: Representa la entidad Tour. Un tour se trat de un conjunto de puntos de interés ubicados en la misma ciudad, que el usuario puede vistiar en conjunto. En el futuro, se implementará un algoritmo para ordenar los puntos de interés y que puedan ser visitados en tiempo óptimo.
+- **Image**: Representa una imagen. Toda imagen está asociada o bien a un Tour o bien a un Punto de Interés, nunca a ambos a la vez. Además, una imagen debe estar asociada a una de estas dos entidades. En caso de eliminarse el Tour o Punto de Interés asociado, la imagen se eliminará también.
+
+#### Arquitectura del backend
+
+Como se puede ver a continuación, el backend ha sido implementado siguiendo una arquitectura por capas, representadas por paquetes UML en el siguiente diagrama: 
+
+![backend-arch](docs/images/diagrams/backend-arch.jpg)
+
+Se detallan a continuación las funciones de cada una de las capas mostradas en el diagrama:
+
+- **Controller**: Se trata de la capa que expone las operaciones de la API REST. Sus clases contienen métodos que llaman a los servicios correspondientes para llevar a cabo las operaciones solicitadas a la API.
+- **Service**: Esta capa alberga la lógica de negocio. Es donde se implementan las operaciones que los controladores REST exponen. Sus clases contienen métodos que llaman a los repositorios para acceder al sistema de persistencia.
+- **Repository**: Capa de acceso a la base de datos. Abstrae el sistema de persistencia a los servicios.
+- **Model**: Capa de modelado de datos. Se encuentra más detallada en [Modelado de Datos](#modelado-de-datos).
+- **DTO**: Capa que abstrae las clases del modelo de datos, para ser enviadas a través de los controladores. Por simplicidad, solo se incluyen las clases que se relacionan con la capa de mappers y las relaciones con esta capa.
+- **Mapper**: Capa encargada de mapear o "traducir" las clases del modelo o dominio a las clases de la capa DTO para su envío a través de los controladores.
+- **Security**: Capa que contiene configuraciones de seguridad, como restricciones de permisos a ciertas rutas de la API o configuraciones para la gestión de las sesiones de los usuarios.
+
+### Uso de la API REST
+
+La API puede consultarse mediante la documentación OpenAPI y la colección de Postman incluida en el repositorio.
+
+- La documentación está disponible en [docs/api/index.html](docs/api/index.html).
+- La colección de Postman se encuentra en [docs/api/TFG_OptiTour.postman_collection.json](docs/api/TFG_OptiTour.postman_collection.json).
+- Para utilizar la colección, se debe iniciar el backend y configurar en Postman la variable `baseUrl` con el valor `http://localhost:443/api/v1`.
+- Actualmente, la API expone la siguiente operación:
+
+  ```http
+  GET {{baseUrl}}/tour/all
+  ```
+
 ### Ejecución y edición de código
 
 Estas son las instrucciones para ejecutar la aplicación a partir del código del repositorio.
@@ -671,18 +724,7 @@ Visual Studio Code se utiliza como entorno principal para editar el código y ej
 
 Docker se utiliza para ejecutar los servicios auxiliares necesarios durante las pruebas de integración y las pruebas End to End, especialmente los contenedores de base de datos gestionados mediante Testcontainers.
 
-### Uso de la API REST
 
-La API puede consultarse mediante la documentación OpenAPI y la colección de Postman incluida en el repositorio.
-
-- La documentación está disponible en [docs/api/index.html](docs/api/index.html).
-- La colección de Postman se encuentra en [docs/api/TFG_OptiTour.postman_collection.json](docs/api/TFG_OptiTour.postman_collection.json).
-- Para utilizar la colección, se debe iniciar el backend y configurar en Postman la variable `baseUrl` con el valor `http://localhost:443/api/v1`.
-- Actualmente, la API expone la siguiente operación:
-
-  ```http
-  GET {{baseUrl}}/tour/all
-  ```
 
 ### Ejecución de las pruebas
   Las pruebas del backend se ejecutan mediante Maven:
