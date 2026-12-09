@@ -66,6 +66,13 @@
 - [Guía de desarrollo](#guía-de-desarrollo)
   - [Introducción](#introducción)
     - [Ejecución y edición de código](#ejecución-y-edición-de-código)
+    - [Ejecución del artefacto OCI a partir de Docker compose](#ejecución-del-artefacto-oci-a-partir-de-docker-compose)
+      - [Requisitos previos e instalación](#requisitos-previos-e-instalación)
+      - [Acceso a la aplicación web](#acceso-a-la-aplicación-web)
+      - [Ejecutar una versión específica](#ejecutar-una-versión-específica)
+      - [Datos de ejemplo](#datos-de-ejemplo)
+      - [Gestión de los datos de ejemplo y persistencia de la base de datos](#gestión-de-los-datos-de-ejemplo-y-persistencia-de-la-base-de-datos)
+    - [Despliegue en servidor externo o proveedor Cloud](#despliegue-en-servidor-externo-o-proveedor-cloud)
     - [Uso de herramientas](#uso-de-herramientas)
     - [Uso de la API REST](#uso-de-la-api-rest)
     - [Ejecución de las pruebas](#ejecución-de-las-pruebas)
@@ -286,31 +293,31 @@ gantt
 
 A continuación se presentan las funcionalidades detalladas, organizadas en una tabla según sean básicas, intermedias o avanzadas:
 
-| Tipo           | Funcionalidad                                   | Implementada | Usuario       | Descripción                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| :------------- | :---------------------------------------------- | :----------- | :------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tipo           | Funcionalidad                                    | Implementada | Usuario       | Descripción                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| :------------- | :----------------------------------------------- | :----------- | :------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Básica**     | Listado de tours públicos en la página principal | Sí           | Anónimo       | Listado de tours públicos destacados en la página principal. Para ver todos los tours, existe un botón de cargar más                                                                                                                                                                                                                                                                                                                    |
-| **Básica**     | Consulta de detalle de puntos de interés        | Sí           | Anónimo       | Visualización en detalle de los datos de los puntos de interés que contienen los tour, incluyendo nombre, descripicón, datos de ubicación, imágenes y tours en los que se visita.                                                                                                                                                                                                                                                       |
-| **Básica**     | Creación de puntos de interés                   | Sí           | Administrador | Creación de nuevos puntos de interés por parte de un administrador para poder ser incluidos en los tour                                                                                                                                                                                                                                                                                                                                 |
-| **Básica**     | Consulta de detalle de tour                     | Sí           | Anónimo       | Consulta de la página de detalle de un tour, incluyendo nombre, descripción, precio, lista de puntos de interés e imágenes.                                                                                                                                                                                                                                                                                                             |
-| **Básica**     | Registro de usuario                             | Sí           | Anónimo       | Registro de nuevas cuentas de usuario.                                                                                                                                                                                                                                                                                                                                                                                                  |
-| **Básica**     | Inicio de sesión                                | Sí           | Anónimo       | Identificación de usuarios ya registrados.                                                                                                                                                                                                                                                                                                                                                                                              |
-| **Básica**     | Cierre de sesión                                | Sí           | Registrado    | Finalización segura de la sesión activa del usuario.                                                                                                                                                                                                                                                                                                                                                                                    |
-| **Básica**     | Validación de formularios                       | Sí           | Todos         | Validación en cliente y servidor de todos los campos.                                                                                                                                                                                                                                                                                                                                                                                   |
-| **Básica**     | Modificación de datos de perfil                 | Sí           | Registrado    | Edición de los datos asociados a la cuenta de usuario. Se separa en edición de la información del perfil, edición de la contraseña y borrado de la cuenta.                                                                                                                                                                                                                                                                              |
-| **Básica**     | Gestión de tours                                | Sí           | Administrador | Adición, eliminación y edición de tours públicos. Los tours públicos pueden ser visualizados por todos los usuarios.                                                                                                                                                                                                                                                                                                                    |
-| **Básica**     | Registro de administrador                       | Sí           | Administrador | Creación de nuevas cuentas de administración. La primera cuenta vendrá grabada en el código fuente y se recomienda cambiar su contraseña en el primer inicio de sesión. Desde esta primera cuenta pueden crearse más usuarios de administración.                                                                                                                                                                                        |
-| **Básica**     | Bloqueo de usuarios                             | Sí           | Administrador | Bloqueo de usuarios que hagan un mal uso  de la plataforma, limitando el uso de la misma como usuario registrado.                                                                                                                                                                                                                                                                                                                       |
-| **Básica**     | Panel de administrador                          | Sí           | Administrador | Página especial para administradores donde se encuentran los paneles gestores de usuarios, puntos de interés y tours, donde se incluyen las operaciones CRUD de cada una de estas entidades.                                                                                                                                                                                                                                            |
-| **Intermedia** | Lista de amigos                                 | No           | Registrado    | Registro y eliminación de amigos en la lista. Gestión de solicitudes de amistad.                                                                                                                                                                                                                                                                                                                                                        |
-| **Intermedia** | Creación de grupos privados                     | No           | Registrado    | Creación de grupos de usuarios a partir de la lista de amigos. El usuario creador del grupo pasa a ser su líder, con permisos para gestionar miembros y apuntar al grupo a tours. Otros miembros pueden solicitar asumir ese rol desde el detalle del grupo.                                                                                                                                                                            |
-| **Intermedia** | Creación de grupos públicos                     | No           | Administrador | Creación de nuevos grupos turísticos públicos, a los que cualquier usuario puede unirse.                                                                                                                                                                                                                                                                                                                                                |
-| **Intermedia** | Creación de tours privados                      | No           | Registrado    | Registro de un nuevo tour privado a partir de una lista de puntos de interés.                                                                                                                                                                                                                                                                                                                                                           |
-| **Intermedia** | Notificaciones                                  | No           | Registrado    | Recepción de notificaciones en la plataforma (solicitudes de amistad, nuevos tours, etc.)                                                                                                                                                                                                                                                                                                                                               |
-| **Intermedia** | Búsqueda por filtros                            | No           | Anónimo       | Filtrado de tours por precio, duración o tipo.                                                                                                                                                                                                                                                                                                                                                                                          |
-| **Avanzada**   | Cálculo de ruta óptima                          | No           | Registrado    | Cálculo, mediante un algoritmo, de la ruta óptima dentro de los lugares de interés de un tour. Se realiza automáticamente durante la creación de un tour, pero puede actualizarse el resultado por si la ruta cambia con el tiempo según los datos (condiciones de tráfico, obras, etc). Estos datos se obtienen desde una API externa. Se puede calcular la ruta óptima tanto para realizarla caminando como para realizarla en coche. |
-| **Avanzada**   | Pago de tours premium                           | No           | Registrado    | Pago mediante la pasarela de pago de stripe de tours públicos premium.                                                                                                                                                                                                                                                                                                                                                                  |
-| **Avanzada**   | Notificaciones por mensajería                   | No           | Registrado    | Recepción de notificaciones a través de servicio de mensajería externo.                                                                                                                                                                                                                                                                                                                                                                 |
-| **Avanzada**   | Búsqueda de tours                               | No           | Anónimo       | Uso el motor de búsqueda avanzado para encontrar tours.                                                                                                                                                                                                                                                                                                                                                                                 |
+| **Básica**     | Consulta de detalle de puntos de interés         | Sí           | Anónimo       | Visualización en detalle de los datos de los puntos de interés que contienen los tour, incluyendo nombre, descripicón, datos de ubicación, imágenes y tours en los que se visita.                                                                                                                                                                                                                                                       |
+| **Básica**     | Creación de puntos de interés                    | Sí           | Administrador | Creación de nuevos puntos de interés por parte de un administrador para poder ser incluidos en los tour                                                                                                                                                                                                                                                                                                                                 |
+| **Básica**     | Consulta de detalle de tour                      | Sí           | Anónimo       | Consulta de la página de detalle de un tour, incluyendo nombre, descripción, precio, lista de puntos de interés e imágenes.                                                                                                                                                                                                                                                                                                             |
+| **Básica**     | Registro de usuario                              | Sí           | Anónimo       | Registro de nuevas cuentas de usuario.                                                                                                                                                                                                                                                                                                                                                                                                  |
+| **Básica**     | Inicio de sesión                                 | Sí           | Anónimo       | Identificación de usuarios ya registrados.                                                                                                                                                                                                                                                                                                                                                                                              |
+| **Básica**     | Cierre de sesión                                 | Sí           | Registrado    | Finalización segura de la sesión activa del usuario.                                                                                                                                                                                                                                                                                                                                                                                    |
+| **Básica**     | Validación de formularios                        | Sí           | Todos         | Validación en cliente y servidor de todos los campos.                                                                                                                                                                                                                                                                                                                                                                                   |
+| **Básica**     | Modificación de datos de perfil                  | Sí           | Registrado    | Edición de los datos asociados a la cuenta de usuario. Se separa en edición de la información del perfil, edición de la contraseña y borrado de la cuenta.                                                                                                                                                                                                                                                                              |
+| **Básica**     | Gestión de tours                                 | Sí           | Administrador | Adición, eliminación y edición de tours públicos. Los tours públicos pueden ser visualizados por todos los usuarios.                                                                                                                                                                                                                                                                                                                    |
+| **Básica**     | Registro de administrador                        | Sí           | Administrador | Creación de nuevas cuentas de administración. La primera cuenta vendrá grabada en el código fuente y se recomienda cambiar su contraseña en el primer inicio de sesión. Desde esta primera cuenta pueden crearse más usuarios de administración.                                                                                                                                                                                        |
+| **Básica**     | Bloqueo de usuarios                              | Sí           | Administrador | Bloqueo de usuarios que hagan un mal uso  de la plataforma, limitando el uso de la misma como usuario registrado.                                                                                                                                                                                                                                                                                                                       |
+| **Básica**     | Panel de administrador                           | Sí           | Administrador | Página especial para administradores donde se encuentran los paneles gestores de usuarios, puntos de interés y tours, donde se incluyen las operaciones CRUD de cada una de estas entidades.                                                                                                                                                                                                                                            |
+| **Intermedia** | Lista de amigos                                  | No           | Registrado    | Registro y eliminación de amigos en la lista. Gestión de solicitudes de amistad.                                                                                                                                                                                                                                                                                                                                                        |
+| **Intermedia** | Creación de grupos privados                      | No           | Registrado    | Creación de grupos de usuarios a partir de la lista de amigos. El usuario creador del grupo pasa a ser su líder, con permisos para gestionar miembros y apuntar al grupo a tours. Otros miembros pueden solicitar asumir ese rol desde el detalle del grupo.                                                                                                                                                                            |
+| **Intermedia** | Creación de grupos públicos                      | No           | Administrador | Creación de nuevos grupos turísticos públicos, a los que cualquier usuario puede unirse.                                                                                                                                                                                                                                                                                                                                                |
+| **Intermedia** | Creación de tours privados                       | No           | Registrado    | Registro de un nuevo tour privado a partir de una lista de puntos de interés.                                                                                                                                                                                                                                                                                                                                                           |
+| **Intermedia** | Notificaciones                                   | No           | Registrado    | Recepción de notificaciones en la plataforma (solicitudes de amistad, nuevos tours, etc.)                                                                                                                                                                                                                                                                                                                                               |
+| **Intermedia** | Búsqueda por filtros                             | No           | Anónimo       | Filtrado de tours por precio, duración o tipo.                                                                                                                                                                                                                                                                                                                                                                                          |
+| **Avanzada**   | Cálculo de ruta óptima                           | No           | Registrado    | Cálculo, mediante un algoritmo, de la ruta óptima dentro de los lugares de interés de un tour. Se realiza automáticamente durante la creación de un tour, pero puede actualizarse el resultado por si la ruta cambia con el tiempo según los datos (condiciones de tráfico, obras, etc). Estos datos se obtienen desde una API externa. Se puede calcular la ruta óptima tanto para realizarla caminando como para realizarla en coche. |
+| **Avanzada**   | Pago de tours premium                            | No           | Registrado    | Pago mediante la pasarela de pago de stripe de tours públicos premium.                                                                                                                                                                                                                                                                                                                                                                  |
+| **Avanzada**   | Notificaciones por mensajería                    | No           | Registrado    | Recepción de notificaciones a través de servicio de mensajería externo.                                                                                                                                                                                                                                                                                                                                                                 |
+| **Avanzada**   | Búsqueda de tours                                | No           | Anónimo       | Uso el motor de búsqueda avanzado para encontrar tours.                                                                                                                                                                                                                                                                                                                                                                                 |
 
 # Análisis
 
@@ -562,6 +569,101 @@ Estas son las instrucciones para ejecutar la aplicación a partir del código de
   ```text
   http://localhost:5173
   ```
+
+### Ejecución del artefacto OCI a partir de Docker compose
+
+#### Requisitos previos e instalación
+
+Para ejecutar el docker compose de la aplicación, es necesario tener instalado Docker Desktop en sistemas operativos Windows y Mac, y Docker y Docker compose en linux, ya que está empaquetada y publicada en DockerHub.
+
+* **Windows:** Instala [Docker Desktop para Windows](https://docs.docker.com/desktop/setup/install/windows-install/) (incluye Docker Engine y Docker Compose v2).
+* **macOS:** Instala [Docker Desktop para Mac](https://docs.docker.com/desktop/setup/install/mac-install/) (incluye Docker Engine y Docker Compose v2).
+* **Linux:** Instala [Docker Engine](https://docs.docker.com/engine/install/) y el plugin [Docker Compose](https://docs.docker.com/compose/install/linux/) siguiendo la guía oficial de tu distribución.
+
+*(Asegúrate de que el servicio/demonio de Docker esté iniciado y de que ningún otro proceso local esté ocupando el puerto `443` antes de lanzar los comandos).*
+
+#### Acceso a la aplicación web
+
+Para acceder a la aplicación web, se ejecutará uno de los dos comandos indicados a continuación, asumiendo que docker se encuentra en ejecución: 
+
+```bash
+# Comando para ejecutar la última versión estable (latest)
+docker compose -f oci://marcoshm851/optitour-compose:latest up -d
+
+# Comando para ejecutar la última versión en desarrollo (rama main)
+docker compose -f oci://marcoshm851/optitour-compose:dev up -d
+```
+
+Una vez iniciada la aplicación, se puede acceder a la misma desde https://localhost/ , en el puerto 443.
+
+#### Ejecutar una versión específica
+
+Si se desea desplegar una versión concreta en lugar de la última disponible, basta con sustituir la etiqueta `latest` por el número de versión deseado (por ejemplo, `0.1`):
+
+```bash
+docker compose -f oci://marcoshm851/optitour-compose:0.1 up -d
+```
+
+#### Datos de ejemplo 
+
+La aplicación contiene una serie de datos de ejemplo, que se crean desde el servicio `SampleDataService.java`. Se detallan estos datos de ejemplo a continuación:
+
+- 10 usuarios de ejemplo. Para todos ellos, la contraseña es `Demo1234`. Se puede iniciar sesión con ellos utilizando los siguientes correos electrónicos de prueba:
+  - carmen@example.com
+  - laura@example.com
+  - maria@example.com
+  - ana@example.com
+  - lucia@example.com
+  - javier@example.com
+  - carlos@example.com
+  - david@example.com
+  - alejandro@example.com
+  - daniel@example.com
+- 1 usuario con permisos de administración:
+  - Correo: admin@optitour.com
+  - Contraseña: Admin1234
+- 150 puntos de interés de ejemplo, con 3 imágenes cada uno.
+- 30 tours de ejemplo, con 3 imágenes y 5 puntos de interés cada uno.
+
+#### Gestión de los datos de ejemplo y persistencia de la base de datos
+
+El despliegue utiliza un volumen persistente de docker (`mysql-data`) para almacenar la información de la base de datos.
+
+- **Ejecutar conservando las modificaciones realizadas en la base de datos**
+
+Si se detiene la aplicación sin eliminar los volúmenes, en el siguiente arranque se mantendrán todos los cambios realizados en la base de datos:
+
+```bash
+docker compose -f oci://marcoshm851/optitour-compose:latest down
+docker compose -f oci://marcoshm851/optitour-compose:latest up -d
+```
+
+- **Ejecutar restaurando los datos de prueba iniciales**
+
+Si se desea iniciar la aplicación con los datos de ejemplo originales, descartando cualquier cambio realizado, se debe añadir la opción `-v` al detener los contenedores para eliminar el volumen de datos antes de volver a arrancarlos:
+
+```bash
+docker compose -f oci://marcoshm851/optitour-compose:latest down -v
+docker compose -f oci://marcoshm851/optitour-compose:latest up -d
+```
+
+### Despliegue en servidor externo o proveedor Cloud
+
+1. **Preparar la instancia**: Se debe provisionar un servidor Linux, con al menos 2 GB de RAM, y habilitar el tráfico entrante en el puerto 443 por TCP.
+2. **Instalar Docker**: Teniendo acceso al servidor, instalar Docker. Como se ha indicado anteriormente, se debe seguir la [documentación oficial](https://docs.docker.com/compose/install/linux/) para Linux.
+3. **Recomendado: Configurar contraseña de producción para la base de datos**: Se puede definir una contraseña segura para MySQL mediante variable de entorno:
+
+```bash
+export MYSQL_ROOT_PASSWORD="TuContraseñaSeguraDeProduccion"
+```
+
+4. Después, se inicia la aplicación desde DockerHub, como ya se ha comentado anteriormente:
+
+```bash
+docker compose -f oci://marcoshm851/optitour-compose:latest up -d
+```
+
+5. Para acceder a la aplicación, se debe abrir un navegador web y entrar en `https://<IP-PUBLICA-O-DOMINIO>/`
 
 ### Uso de herramientas
 
