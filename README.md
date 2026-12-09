@@ -517,7 +517,7 @@ A continuación se presenta un resumen más detallado de las herramientas y tecn
     - **Documentación de la API REST**: Realizada con OpenAPI.
       - Se puede consultar la documentación generada por OpenAPI desde la siguiente URL: https://raw.githack.com/codeurjc-students/2026-OptiTour/main/docs/api/index.html
 
-- **Control de calidad**: Actualmente sólo se prueba la funcionalidad mínima, es decir, el método getAllTours de la clase TourService. Este control de calidad se realiza mediante diferentes tipos de pruebas tanto en el lado del cliente como del servidor.
+- **Control de calidad**: El proyecto cuenta con una amplia suite de pruebas automáticas para todas y cada una de las funcionalides implementadas en la versión 0.1. Hay pruebas automáticas de diversos tipos, las cuales se exponen a continuación tomando como ejemplo el método getAllTours de la clase TourService. Este control de calidad se realiza tanto en el lado del cliente como del servidor.
     - **Controles de calidad en el servidor**
         - **Test unitarios**: Prueba el método getAllTours mediante un doble de la base de datos. JUnit (https://junit.org/) y Mockito. (https://site.mockito.org/)
           ![Test unitario del servidor](docs/images/tour-service-unit-test.png)
@@ -527,21 +527,49 @@ A continuación se presenta un resumen más detallado de las herramientas y tecn
           ![Prueba End to End del cliente](docs/images/tour-service-e2e-client-test.png)
         - **Pruebas de sistema End to End para el servidor**: Se utiliza RestAssured. (https://rest-assured.io/) para comprobar que el endpoint /tour/all de la API responde con los datos correctos ante una petición. Se utiliza Testcontainers de nuevo para la base de datos. Para que el test pase, se necesita que la máquina esté ejecutando el servidor y Docker.
           ![Prueba End to End del servidor](docs/images/tour-service-e2e-test.png)
-        - **Herramienta de cobertura de código**: Se utiliza Jacoco (https://www.eclemma.org/jacoco/) para generar el informe de cobertura de código de la suite de tests.
+        - **Herramienta de cobertura de código**: Se utiliza Jacoco (https://www.eclemma.org/jacoco/) para generar el informe de cobertura de código de la suite de tests. Se adjunta una captura de pantalla del informe generado por Jacoco al final de la fase 3, con un 89% de cobertura del código de controladores y servicios. Las demás capas se excluyen al no incluir lógica de negocio que pueda medir la calidad del software: 
+        
+        ![backend-coverage](docs/images/coverage/backend-coverage.png)
+
+        De todos modos, el informe se pude consultar de manera más detallada ejecutando los test con
+
+        ```bash
+        mvn clean test
+        ```
+        y accediendo al archivo `backend/target/site/jacoco/index.html` una vez ejecutados los test.
+
     - **Controles de calidad en el cliente**: En ambos tipos se utiliza Vitest. (https://vitest.dev/)
         - **Test unitario**: Se prueba que el componente Index es capaz de renderizar los datos que llegan a través de la petición que realiza tour-service. Para ello, se utilizan los dobles que ofrece Vitest para doblar la base de datos.
           ![Test unitario del cliente](docs/images/tour-service-client-unit-test.png)
         - **Test de integración**: Se prueba la integración del cliente con el servidor, comprobando si el cliente realiza la petición correctamente y si es capaz de extraer y renderizar los datos recibidos. Para que este test pase se necesita que la máquina esté ejecutando el servidor.
           ![Test de integración del cliente](docs/images/tour-service-client-integration-test.png)
-        - **Cobertura de código (Test Coverage)**: Se mide mediante el proveedor nativo de cobertura de V8 para Vitest (`@vitest/coverage-v8`), evaluando el porcentaje de sentencias, ramas, funciones y líneas cubiertas sobre los componentes y servicios de la aplicación.
-- **Despliegue**:
-    - **Empaquetado**: Tanto en el *frontend* como en el *backend*, la aplicación se empaquetará mediante contenedores Docker (https://www.docker.com/). Para la orquestación de estos servicios y la base de datos, se utilizará Docker Compose.
-    - **Entorno de despliegue**: Se utilizará la infraestructura de Microsoft Azure para el despliegue.
-- **Proceso de desarrollo**: Se utilizará una metodología incremental,  siguiendo los principios del Manifiesto Ágil, así como algunas buenas prácticas de la Programación Extrema y Kanban.
-    - **Gestión de tareas**: GitHub Issues y GitHub Projects con gestión visual mediante tablero.
-    - **Git**: Se ha utilizado un repositorio Git (por medio de GitHub). Se utiliza GitHub Flow como estrategia de ramas, de modo que los commits sólo se realizarán en ramas feature/* y fix/*, debiendo mezclar a main mediante Pull Request.
-    - **Integración Continua**: Se utilizan workflows de GitHub Actions para ejecutar los test unitarios con cada commit en ramas diferentes a main y para ejecutar todos los test cada vez que se quiera mezclar una rama con main (es decir, se abra una Pull Request).
+        - **Cobertura de código (Test Coverage)**: Se mide mediante el proveedor nativo de cobertura de V8 para Vitest (`@vitest/coverage-v8`), evaluando el porcentaje de sentencias, ramas, funciones y líneas cubiertas sobre los componentes y servicios de la aplicación. Se adjunta una captura de pantalla del informe generado por la herramienta al final de la fase 3, con un 77,8% del código probado por las pruebas automáticas:
 
+        ![frontend-coverage](docs/images/coverage/frontend-coverage.png)
+
+        Al igual que con Jacoco, este informe puede generarse ejecutando los test con
+
+        ```bash
+        npx vitest run --coverage
+        ```
+
+        y accediendo al archivo `frontend/coverage/index.html`
+
+- **Despliegue**:
+  - **Empaquetado y distribución**: La aplicación se empaqueta en una **única imagen Docker** mediante un *build* multi-etapa (*multi-stage*) que compila el cliente React y lo sirve como recurso estático desde el servidor Spring Boot en el puerto `443` (HTTPS). Para la orquestación de la aplicación y la base de datos MySQL se utiliza **Docker Compose**. Tanto la imagen como el artefacto OCI de Compose se distribuyen públicamente a través de **DockerHub**:
+    - Imagen de la aplicación: [https://hub.docker.com/r/marcoshm851/optitour](https://hub.docker.com/r/marcoshm851/optitour)
+    - Artefacto OCI (Docker Compose): [https://hub.docker.com/r/marcoshm851/optitour-compose](https://hub.docker.com/r/marcoshm851/optitour-compose)
+  - **Entorno de despliegue**: Como entorno de producción en la nube se ha seleccionado la infraestructura de **Microsoft Azure** (máquina virtual Linux con base de datos gestionada), cuya puesta en marcha definitiva se realizará en la siguiente fase.
+
+**Proceso de desarrollo**: Se utiliza una metodología iterativa e incremental, siguiendo los principios del Manifiesto Ágil, así como buenas prácticas de la Programación Extrema (XP) y Kanban.
+  - **Gestión de tareas**: Se ha seguido una organización visual de tareas por fases e iteraciones, dividiendo cada funcionalidad o corrección en entregas incrementales verificadas mediante pruebas automatizadas antes de darlas por finalizadas.
+  - **Git**: Se utiliza un repositorio Git en GitHub bajo la estrategia **GitHub Flow**, realizando todo el desarrollo en ramas `feature/*` y `fix/*` e integrando los cambios en `main` exclusivamente mediante *Pull Requests* tras superar los controles de calidad. Hasta la fecha, se han creado e integrado un total de **54 ramas** mediante *Pull Requests* y un total de 350 commits en la rama `main`
+  - **Integración y Entrega Continua (CI/CD)**: Se emplean workflows de GitHub Actions tanto para el control de calidad como para la publicación de versiones:
+    - **Integración Continua (CI):** Ejecución automática de compilación y tests unitarios en cada *push* a ramas `feature/*` y `fix/*`, y batería completa (unitarios, integración con Testcontainers y E2E con Selenium) como barrera obligatoria en las *Pull Requests* hacia `main`.
+    - **Entrega Continua (CD):** Flujo automatizado (`cd.yml` apoyado en el workflow reutilizable `docker-publish-reusable.yml`) que construye y publica la imagen Docker (`marcoshm851/optitour`) y el artefacto OCI (`marcoshm851/optitour-compose`) en DockerHub al integrar cambios en `main` (tag `dev`), al publicar una *release* en GitHub (tags `<versión>` y `latest`) o mediante disparo manual (`workflow_dispatch` con tag `<rama>-<fecha>-<commit>`).
+  - **Versionado**: Se sigue el estándar **Semantic Versioning** (`MAJOR.MINOR.PATCH`). Para publicar una nueva versión, antes de crear la *release* en GitHub se actualizan las versiones en `backend/optitour/pom.xml`, `frontend/package.json` y `docker/docker-compose.yml` en la rama `main` para que el código etiquetado coincida con los artefactos publicados en DockerHub. Tras publicar la *release*, se incrementan las versiones en `main` para la siguiente iteración en desarrollo (`0.2.0-SNAPSHOT` / `0.2.0`). El historial detallado de cambios se mantiene en el fichero `CHANGELOG.md`.
+    - **Versión `0.0.1` (09/09/2026):** Versión de prueba al cierre de la Fase 2 con la inicialización de los proyectos Spring Boot y React, conexión a MySQL, funcionalidad mínima de lectura de tours, documentación OpenAPI y flujos básicos/completos de CI.
+    - **Versión `0.1` (09/12/2026):** Primera versión funcional (MVP) correspondiente a la Fase 3. Incluye autenticación y gestión de roles (Anónimo, Registrado, Administrador), gestión de perfil, administración de usuarios, CRUD completo de Puntos de Interés (POIs) y Tours públicos con imágenes en base de datos, validación de formularios en cliente y servidor, empaquetado unificado en Docker y entrega continua automatizada en DockerHub.
 ### Arquitectura
 
 En esta sección se muestra la arquitectura de OptiTour, explicando la organización del modelo de datos, así como del cliente y del servidor, mediante diagramas de clases UML.
@@ -601,31 +629,34 @@ La API puede consultarse mediante la documentación OpenAPI y la colección de P
 
 ### Ejecución y edición de código
 
-Estas son las instrucciones para ejecutar la aplicación a partir del código del repositorio.
+Estas son las instrucciones para ejecutar la aplicación a partir del código del repositorio (requiere tener instalados **Java 26**, **Maven**, **Node.js** y **MySQL**).
 
 - **Clonación del repositorio**
   Ejecutar por terminal el comando:
 
   ```bash
   git clone https://github.com/codeurjc-students/2026-OptiTour
+  cd 2026-OptiTour
   ```
 
 - **Ejecución de la base de datos**
   El backend utiliza una base de datos MySQL. Es necesario iniciar el servicio de MySQL antes de ejecutar el servidor. La aplicación crea automáticamente la base de datos `optitour` si no existe, utilizando las credenciales configuradas en `application.properties`.
 
 - **Ejecución del servidor**
-  Ejecutar por terminal el siguiente comando:
+  Situarse en la carpeta `backend/optitour` y ejecutar por terminal el siguiente comando:
 
   ```bash
+  cd backend/optitour
   mvn spring-boot:run
   ```
 
-  El servidor se inicia en el puerto 443 y la API está disponible bajo el prefijo `/api/v1`.
+  El servidor se inicia por HTTPS en el puerto 443 y la API está disponible bajo el prefijo `/api/v1`.
 
 - **Ejecución del cliente**
-  Ejecutar por terminal los siguientes comandos:
+  En otra terminal, situarse en la carpeta `frontend` y ejecutar los siguientes comandos:
 
   ```bash
+  cd frontend
   npm install
   npm run dev
   ```
@@ -636,6 +667,8 @@ Estas son las instrucciones para ejecutar la aplicación a partir del código de
   ```text
   http://localhost:5173
   ```
+
+  *(Al utilizar el servidor un certificado SSL autofirmado para HTTPS, es necesario abrir previamente `https://localhost/api/v1/tours` en el navegador y aceptar la advertencia de seguridad para permitir las peticiones desde el cliente).*
 
 ### Ejecución del artefacto OCI a partir de Docker compose
 
