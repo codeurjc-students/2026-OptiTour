@@ -68,6 +68,7 @@
     - [Arquitectura](#arquitectura)
       - [Modelado de datos](#modelado-de-datos)
       - [Arquitectura del backend](#arquitectura-del-backend)
+      - [Arquitectura del frontend](#arquitectura-del-frontend)
     - [Uso de la API REST](#uso-de-la-api-rest)
     - [Ejecución y edición de código](#ejecución-y-edición-de-código)
     - [Ejecución del artefacto OCI a partir de Docker compose](#ejecución-del-artefacto-oci-a-partir-de-docker-compose)
@@ -571,6 +572,19 @@ Se detallan a continuación las funciones de cada una de las capas mostradas en 
 - **DTO**: Capa que abstrae las clases del modelo de datos, para ser enviadas a través de los controladores. Por simplicidad, solo se incluyen las clases que se relacionan con la capa de mappers y las relaciones con esta capa.
 - **Mapper**: Capa encargada de mapear o "traducir" las clases del modelo o dominio a las clases de la capa DTO para su envío a través de los controladores.
 - **Security**: Capa que contiene configuraciones de seguridad, como restricciones de permisos a ciertas rutas de la API o configuraciones para la gestión de las sesiones de los usuarios.
+
+#### Arquitectura del frontend
+
+Se presenta la estructura por capas del cliente web en el siguiente diagrama de paquetes UML. Se omiten las relaciones directas entre componentes por simplicidad. Se incluyen sólo algunos de los paquetes y componentes más relevantes:
+
+![frontend-arch](docs/images/diagrams/frontend-arch.jpg)
+
+- **Routes**: Contiene componentes React que representan páginas de la aplicación web, correspondiendo a la página que renderiza una ruta concreta.
+- **Components**: Contiene componentes React de diversos elementos web, tales como formularios, el mapa interactivo, el spinner, perfil de usuario, etc. Usualmente son reutilizados en más de un componente de ruta.
+- **Service**: Contiene ficheros TypeScript con funciones que encapsulan la integración con la API REST. Existe una función para cada operación que la API es capaz de realizar.
+- **dto**: Se trata de una capa que abstrae los tipos de datos que la API envía para poder recibirlos y utilizarlos en el lado del cliente.
+- **Schema**: Capa que contiene reglas de validación para que la librería Zod pueda validar los campos según el usuario escribe en ellos.
+- **Store**: Contiene el authStore implementado con la libería Zustand. Mantiene almacenados los datos de sesión del usuario, para poder utilizarlos a la hora de renderizar unos componentes u otros según el usario haya iniciado sesión, tenga permisos de administrador, etc.
 
 ### Uso de la API REST
 
