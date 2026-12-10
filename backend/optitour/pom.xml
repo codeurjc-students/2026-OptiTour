@@ -209,8 +209,7 @@
 				<artifactId>jacoco-maven-plugin</artifactId>
 				<version>0.8.16</version>
 				<configuration>
-					<includes>					Set-Location .\backend\optitour
-					mvn test
+					<includes>
 						<include>es/urjc/tfg/optitour/**</include>
 					</includes>
 					<excludes>
@@ -256,6 +255,11 @@
 						<groupId>org.openapitools</groupId>
 						<artifactId>openapi-generator-maven-plugin</artifactId>
 						<version>7.17.0</version>
+						<configuration>
+							<generatorName>html2</generatorName>
+							<inputSpec>${openapi.inputSpec}</inputSpec>
+							<output>${project.basedir}/../../docs/api/</output>
+						</configuration>
 						<executions>
 							<execution>
 								<id>generate-openapi-html-docs</id>
@@ -263,11 +267,6 @@
 								<goals>
 									<goal>generate</goal>
 								</goals>
-								<configuration>
-									<generatorName>html2</generatorName>
-									<inputSpec>api-docs/api-docs.yaml</inputSpec>
-									<output>${project.basedir}/../../docs/api/</output>
-								</configuration>
 							</execution>
 						</executions>
 					</plugin>
