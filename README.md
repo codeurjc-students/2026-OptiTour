@@ -514,8 +514,6 @@ A continuación se presenta un resumen más detallado de las herramientas y tecn
         - ***Frontend* (Cliente)**: Una Single Page Application desarrollada en React que sirve la aplicación desde el navegador del usuario.
         - ***Backend* (Servidor)**: Monolito construido con Spring Boot que expone una API REST para procesar la lógica de negocio, incluyendo la comunicación con el servidor externo de mapas y la implementación del algoritmo de cálculo de rutas.
         - **Base de datos**: Base de datos relacional MySQL que actúa como capa de persistencia.
-    - **Documentación de la API REST**: Realizada con OpenAPI.
-      - Se puede consultar la documentación generada por OpenAPI desde la siguiente URL: https://raw.githack.com/codeurjc-students/2026-OptiTour/main/docs/api/index.html
 
 - **Control de calidad**: El proyecto cuenta con una amplia suite de pruebas automáticas para todas y cada una de las funcionalides implementadas en la versión 0.1. Hay pruebas automáticas de diversos tipos, las cuales se exponen a continuación tomando como ejemplo el método getAllTours de la clase TourService. Este control de calidad se realiza tanto en el lado del cliente como del servidor.
     - **Controles de calidad en el servidor**
@@ -626,6 +624,9 @@ La API puede consultarse mediante la documentación OpenAPI y la colección de P
   ```http
   GET {{baseUrl}}/tour/all
   ```
+
+  - **Documentación de la API REST**: Realizada con OpenAPI.
+  - Se puede consultar la documentación generada por OpenAPI desde la siguiente URL: https://raw.githack.com/codeurjc-students/2026-OptiTour/main/docs/api/index.html
 
 ### Ejecución y edición de código
 

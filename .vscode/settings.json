@@ -8,11 +8,19 @@
         "**/archetype-resources/**",
         "**/META-INF/maven/**",
         "frontend/**",
-        "docs/**"
+        "docs/**",
+        "**/target/**"
     ],
     "files.watcherExclude": {
-        "**/target/**": true
+        "**/target/**": true,
+        "**/docs/api/**": true
     },
+    "search.exclude": {
+        "**/target/**": true,
+        "**/docs/api/**": true
+    },
+    "html.validate.styles": false,
+    "html.validate.scripts": false,
     "java.project.referencedLibraries": [],
     "java.import.generatesMetadataFilesAtProjectRoot": false
 }
