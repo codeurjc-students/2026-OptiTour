@@ -14,6 +14,7 @@
   - [Descripción general](#descripción-general)
   - [Funcionalidad de la versión 0.1](#funcionalidad-de-la-versión-01)
     - [Funcionalidades detalladas de la versión 0.1](#funcionalidades-detalladas-de-la-versión-01)
+      - [Vídeo demostrativo (Versión 0.1)](#vídeo-demostrativo-versión-01)
       - [Listado de tours en la página principal](#listado-de-tours-en-la-página-principal)
       - [Consulta de detalle de puntos de interés](#consulta-de-detalle-de-puntos-de-interés)
       - [Creación de puntos de interés](#creación-de-puntos-de-interés)
@@ -107,6 +108,12 @@ En siguientes versiones, se esperan incluir todas las [Funcionalidades Detallada
 *La aplicación continúa en desarrollo para mejorar y expandir las funcionalidades aquí expuestas.*
 
 ### Funcionalidades detalladas de la versión 0.1
+
+#### Vídeo demostrativo (Versión 0.1)
+
+Se puede ver la demostración en vídeo de las funcionalidades principales en YouTube:
+
+https://www.youtube.com/watch?v=y1otuZjRHTI
 
 #### Listado de tours en la página principal
 
