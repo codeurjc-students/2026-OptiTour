@@ -3,25 +3,945 @@ info:
   title: OpenAPI definition
   version: v0
 servers:
-- url: http://localhost:443/api/v1
+- url: https://localhost
   description: Generated server url
+tags:
+- name: Users
+  description: "Endpoints for user registration, profile management, administration,\
+    \ and statistics"
+- name: Authentication
+  description: "Endpoints for user authentication, token refresh, logout, and session\
+    \ status"
+- name: Tours
+  description: Endpoints for managing tours and their associated images
+- name: Images
+  description: Endpoints for retrieving stored image files and random image IDs
+- name: Points of Interest
+  description: "Endpoints for managing points of interest, their images, and statistics"
 paths:
-  /tour/all:
-    get:
+  /api/v1/user/{id}/ban:
+    put:
       tags:
-      - tour-controller
-      operationId: getTours
+      - Users
+      summary: Ban or unban a user
+      description: Toggles the banned status of a non-admin user by their ID.
+      operationId: banUser
+      parameters:
+      - name: id
+        in: path
+        description: ID of the user to ban or unban
+        required: true
+        schema:
+          type: integer
+          format: int64
       responses:
         "200":
-          description: OK
+          description: User ban status updated successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDTO"
+        "403":
+          description: Cannot ban an administrator account
+        "404":
+          description: User not found
+  /api/v1/user/password:
+    put:
+      tags:
+      - Users
+      summary: Edit logged-in user password
+      description: Changes the password of the currently authenticated user after
+        verifying their old password.
+      operationId: editPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordEditDTO"
+        required: true
+      responses:
+        "200":
+          description: Password updated successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PasswordDTO"
+        "400":
+          description: Invalid password format
+        "403":
+          description: Old password is incorrect
+        "404":
+          description: Logged-in user not found
+  /api/v1/user/:
+    get:
+      tags:
+      - Users
+      summary: Get paged users
+      description: Retrieves a paginated list of all registered users.
+      operationId: getUsers
+      parameters:
+      - name: pageable
+        in: query
+        description: Pagination and sorting parameters
+        required: true
+        schema:
+          $ref: "#/components/schemas/Pageable"
+      responses:
+        "200":
+          description: Paged list of users retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PagedModelUserDTO"
+    put:
+      tags:
+      - Users
+      summary: Edit logged-in user
+      description: Updates the profile details of the currently authenticated user
+        and renews tokens if the email changes.
+      operationId: editUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserEditDTO"
+        required: true
+      responses:
+        "200":
+          description: User profile updated successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDTO"
+        "400":
+          description: "Invalid input data, email already in use, or username already\
+            \ in use"
+        "404":
+          description: Logged-in user not found
+    post:
+      tags:
+      - Users
+      summary: Register a new user
+      description: Creates a new user account with the USER role.
+      operationId: signupUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserCreateDTO"
+        required: true
+      responses:
+        "201":
+          description: User registered successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDTO"
+        "400":
+          description: "Invalid input data, email already in use, or username already\
+            \ in use"
+    delete:
+      tags:
+      - Users
+      summary: Delete logged-in user
+      description: Deletes the currently authenticated user's account after verifying
+        their password.
+      operationId: deleteUser
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PasswordDTO"
+        required: true
+      responses:
+        "200":
+          description: User account deleted successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDTO"
+        "403":
+          description: Incorrect password or cannot delete the only remaining admin
+            account
+        "404":
+          description: Logged-in user not found
+  /api/v1/tour/{id}:
+    get:
+      tags:
+      - Tours
+      summary: Get tour by ID
+      description: Retrieves a complete tour with its associated images by its ID.
+      operationId: getTourById
+      parameters:
+      - name: id
+        in: path
+        description: ID of the tour to retrieve
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Tour retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TourDTO"
+        "404":
+          description: Tour not found or has no images
+    put:
+      tags:
+      - Tours
+      summary: Edit tour by ID
+      description: Updates an existing tour's details and associated points of interest.
+      operationId: editTour
+      parameters:
+      - name: id
+        in: path
+        description: ID of the tour to update
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TourCreateDTO"
+        required: true
+      responses:
+        "200":
+          description: Tour updated successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TourDTO"
+        "400":
+          description: "Invalid input data, POI without images, or POIs from different\
+            \ cities"
+        "404":
+          description: Tour or one or more selected points of interest not found
+    delete:
+      tags:
+      - Tours
+      summary: Delete tour by ID
+      description: Deletes an existing tour by its ID and returns the deleted tour
+        data.
+      operationId: deleteTour
+      parameters:
+      - name: id
+        in: path
+        description: ID of the tour to delete
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Tour deleted successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TourDTO"
+        "404":
+          description: Tour not found
+  /api/v1/point-of-interest/{id}:
+    get:
+      tags:
+      - Points of Interest
+      summary: Get point of interest by ID
+      description: Retrieves a complete point of interest with its associated images
+        by its ID.
+      operationId: getPoiById
+      parameters:
+      - name: id
+        in: path
+        description: ID of the point of interest to retrieve
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Point of interest retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PointOfInterestDTO"
+        "404":
+          description: Point of interest not found or has no images
+    put:
+      tags:
+      - Points of Interest
+      summary: Edit point of interest by ID
+      description: Updates an existing point of interest's details.
+      operationId: editPoi
+      parameters:
+      - name: id
+        in: path
+        description: ID of the point of interest to update
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PointOfInterestCreateDTO"
+        required: true
+      responses:
+        "200":
+          description: Point of interest updated successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PointOfInterestDTO"
+        "400":
+          description: Invalid input data or duplicate point of interest name
+        "404":
+          description: Point of interest not found
+    delete:
+      tags:
+      - Points of Interest
+      summary: Delete point of interest by ID
+      description: "Deletes an existing point of interest by its ID, disassociating\
+        \ it from any tours, and returns the deleted data."
+      operationId: deletePoi
+      parameters:
+      - name: id
+        in: path
+        description: ID of the point of interest to delete
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Point of interest deleted successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PointOfInterestDTO"
+        "404":
+          description: Point of interest not found
+  /api/v1/user/{id}/image:
+    get:
+      tags:
+      - Users
+      summary: Download user profile image
+      description: Retrieves the profile image of a user by their ID.
+      operationId: downloadImage
+      parameters:
+      - name: id
+        in: path
+        description: ID of the user whose profile image is to be retrieved
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Profile image retrieved successfully
+          content:
+            '*/*':
+              schema:
+                type: object
+        "404":
+          description: User not found or user has no profile image
+    post:
+      tags:
+      - Users
+      summary: Upload user profile image
+      description: Uploads and sets a profile image for the specified user. Users
+        can update their own image; admins can update any user's image.
+      operationId: uploadImage
+      parameters:
+      - name: id
+        in: path
+        description: ID of the user to update the profile image for
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Profile image file to upload
+              required:
+              - file
+      responses:
+        "201":
+          description: Profile image uploaded successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ImageDTO"
+        "400":
+          description: Image file is empty
+        "403":
+          description: User not logged in or lacks permission to modify this user's
+            image
+        "404":
+          description: Target user or logged-in user not found
+  /api/v1/user/admin:
+    post:
+      tags:
+      - Users
+      summary: Register a new admin
+      description: Creates a new user account with both USER and ADMIN roles.
+      operationId: signupAdmin
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserCreateDTO"
+        required: true
+      responses:
+        "201":
+          description: Admin registered successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDTO"
+        "400":
+          description: "Invalid input data, email already in use, or username already\
+            \ in use"
+  /api/v1/tour/{id}/image:
+    post:
+      tags:
+      - Tours
+      summary: Upload images to a tour
+      description: Uploads one or more image files and associates them with an existing
+        tour.
+      operationId: uploadImageFiles
+      parameters:
+      - name: id
+        in: path
+        description: ID of the tour to associate images with
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: file
+        in: query
+        description: Image files to upload
+        required: true
+        schema:
+          type: array
+          items:
+            type: string
+            format: binary
+      responses:
+        "201":
+          description: Images uploaded and associated with the tour successfully
           content:
             '*/*':
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/TourDTO"
+                  $ref: "#/components/schemas/ImageDTO"
+        "400":
+          description: "Invalid, null, or empty image file list"
+        "404":
+          description: Tour not found
+  /api/v1/tour/:
+    get:
+      tags:
+      - Tours
+      summary: Get paged tours
+      description: Retrieves a paginated list of tours that have at least one image.
+      operationId: getPagedTours
+      parameters:
+      - name: pageable
+        in: query
+        description: Pagination and sorting parameters
+        required: true
+        schema:
+          $ref: "#/components/schemas/Pageable"
+      responses:
+        "200":
+          description: Paged list of tours retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PagedModelTourDTO"
+    post:
+      tags:
+      - Tours
+      summary: Create a new tour
+      description: Creates a new tour with the specified details and existing points
+        of interest.
+      operationId: createTour
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TourCreateDTO"
+        required: true
+      responses:
+        "201":
+          description: Tour created successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/TourDTO"
+        "400":
+          description: "Invalid input data, duplicate tour name, POI without images,\
+            \ or POIs from different cities"
+        "404":
+          description: One or more selected points of interest not found
+  /api/v1/point-of-interest/{id}/image:
+    post:
+      tags:
+      - Points of Interest
+      summary: Upload images to a point of interest
+      description: Uploads one or more image files and associates them with an existing
+        point of interest.
+      operationId: uploadImageFiles_1
+      parameters:
+      - name: id
+        in: path
+        description: ID of the point of interest to associate images with
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: file
+        in: query
+        description: Image files to upload
+        required: true
+        schema:
+          type: array
+          items:
+            type: string
+            format: binary
+      responses:
+        "201":
+          description: Images uploaded and associated with the point of interest successfully
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ImageDTO"
+        "400":
+          description: "Invalid, null, or empty image file list"
+        "404":
+          description: Point of interest not found
+  /api/v1/point-of-interest/:
+    get:
+      tags:
+      - Points of Interest
+      summary: Get paged points of interest
+      description: Retrieves a paginated list of points of interest that have at least
+        one image.
+      operationId: getPagedPois
+      parameters:
+      - name: pageable
+        in: query
+        description: Pagination and sorting parameters
+        required: true
+        schema:
+          $ref: "#/components/schemas/Pageable"
+      responses:
+        "200":
+          description: Paged list of points of interest retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PagedModelPointOfInterestDTO"
+    post:
+      tags:
+      - Points of Interest
+      summary: Create a new point of interest
+      description: Creates a new point of interest with the specified details.
+      operationId: createPoi
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PointOfInterestCreateDTO"
+        required: true
+      responses:
+        "201":
+          description: Point of interest created successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/PointOfInterestDTO"
+        "400":
+          description: Invalid input data or duplicate point of interest name
+  /api/v1/auth/refresh:
+    post:
+      tags:
+      - Authentication
+      summary: Refresh authentication token
+      description: Generates a new access token cookie using the RefreshToken cookie.
+      operationId: refreshToken
+      parameters:
+      - name: RefreshToken
+        in: cookie
+        description: Refresh token stored in HttpOnly cookie
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          description: Token refreshed successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: "Missing, invalid, or expired refresh token"
+  /api/v1/auth/logout:
+    post:
+      tags:
+      - Authentication
+      summary: Log out user
+      description: Logs out the current user and clears the authentication cookies.
+      operationId: logout
+      responses:
+        "200":
+          description: Logout successful
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+  /api/v1/auth/login:
+    post:
+      tags:
+      - Authentication
+      summary: Log in user
+      description: Authenticates a user with email and password and sets HttpOnly
+        authentication cookies.
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+        required: true
+      responses:
+        "200":
+          description: Authentication successful
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Invalid login request payload
+        "401":
+          description: Invalid credentials or blocked account
+  /api/v1/user/{id}:
+    get:
+      tags:
+      - Users
+      summary: Get user by ID
+      description: Retrieves a user's details by their ID.
+      operationId: getUser
+      parameters:
+      - name: id
+        in: path
+        description: ID of the user to retrieve
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: User retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDTO"
+        "404":
+          description: User not found
+  /api/v1/user/date:
+    get:
+      tags:
+      - Users
+      summary: Get user registration dates
+      description: Retrieves the list of registration timestamps for all users.
+      operationId: getUserChartData
+      responses:
+        "200":
+          description: User registration dates retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CreatedDatesDTO"
+  /api/v1/user/banned:
+    get:
+      tags:
+      - Users
+      summary: Get user ban statistics
+      description: Retrieves the banned status values for all users.
+      operationId: getBannedChartData
+      responses:
+        "200":
+          description: User ban statistics retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/BannedStatsDTO"
+  /api/v1/point-of-interest/date:
+    get:
+      tags:
+      - Points of Interest
+      summary: Get points of interest creation dates
+      description: Retrieves the list of creation timestamps for all points of interest.
+      operationId: getPoiChartData
+      responses:
+        "200":
+          description: Points of interest creation dates retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/CreatedDatesDTO"
+  /api/v1/image/{id}:
+    get:
+      tags:
+      - Images
+      summary: Get image file by ID
+      description: Retrieves the binary file of a stored image by its ID.
+      operationId: getImageFile
+      parameters:
+      - name: id
+        in: path
+        description: ID of the image to retrieve
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "200":
+          description: Image file retrieved successfully
+          content:
+            '*/*':
+              schema:
+                type: object
+        "404":
+          description: Image not found
+  /api/v1/image/random:
+    get:
+      tags:
+      - Images
+      summary: Get random image ID
+      description: Retrieves a random ID from the available images stored in the system.
+      operationId: getRandomId
+      responses:
+        "200":
+          description: Random image ID retrieved successfully
+          content:
+            '*/*':
+              schema:
+                type: integer
+                format: int64
+        "404":
+          description: No images stored in the system
+  /api/v1/auth/logged:
+    get:
+      tags:
+      - Authentication
+      summary: Get logged-in user
+      description: Retrieves the profile information of the currently authenticated
+        user.
+      operationId: getUserDTO
+      responses:
+        "200":
+          description: Logged-in user retrieved successfully
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/UserDTO"
+        "401":
+          description: No user is currently logged in
+        "404":
+          description: Authenticated user not found in database
+  /api/v1/tour/{tourId}/image/{imageId}:
+    delete:
+      tags:
+      - Tours
+      summary: Delete an image from a tour
+      description: "Removes an image associated with a specific tour, provided the\
+        \ tour keeps at least one image."
+      operationId: deleteImageFromTour
+      parameters:
+      - name: tourId
+        in: path
+        description: ID of the tour
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: imageId
+        in: path
+        description: ID of the image to remove
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: Image removed from tour successfully
+        "400":
+          description: Cannot delete the last remaining image of the tour
+        "404":
+          description: Tour or associated image not found
+  /api/v1/point-of-interest/{poiId}/image/{imageId}:
+    delete:
+      tags:
+      - Points of Interest
+      summary: Delete an image from a point of interest
+      description: "Removes an image associated with a specific point of interest,\
+        \ provided it keeps at least one image."
+      operationId: deleteImageFromPoi
+      parameters:
+      - name: poiId
+        in: path
+        description: ID of the point of interest
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - name: imageId
+        in: path
+        description: ID of the image to remove
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "204":
+          description: Image removed from point of interest successfully
+        "400":
+          description: Cannot delete the last remaining image of the point of interest
+        "404":
+          description: Point of interest or associated image not found
 components:
   schemas:
+    UserDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        email:
+          type: string
+        userName:
+          type: string
+        phoneNumber:
+          type: string
+        isBanned:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        roles:
+          type: array
+          items:
+            type: string
+    PasswordEditDTO:
+      type: object
+      properties:
+        oldPassword:
+          type: string
+        newPassword:
+          type: string
+          maxLength: 20
+          minLength: 8
+          pattern: "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).*$"
+      required:
+      - newPassword
+    PasswordDTO:
+      type: object
+      properties:
+        password:
+          type: string
+    UserEditDTO:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 30
+          minLength: 0
+        phoneNumber:
+          type: string
+          maxLength: 12
+          minLength: 0
+          pattern: "^\\+?[0-9 ]+$"
+        userName:
+          type: string
+          maxLength: 20
+          minLength: 5
+      required:
+      - email
+      - userName
+    PointOfInterestIdListDTO:
+      type: object
+      properties:
+        idList:
+          type: array
+          items:
+            type: integer
+            format: int64
+          minItems: 1
+      required:
+      - idList
+    TourCreateDTO:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 30
+          minLength: 0
+        description:
+          type: string
+          maxLength: 300
+          minLength: 0
+        price:
+          type: number
+          format: double
+          maximum: 999999.0
+          minimum: 0.0
+        selectedPois:
+          $ref: "#/components/schemas/PointOfInterestIdListDTO"
+      required:
+      - description
+      - name
+      - price
+      - selectedPois
+    ImageDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+    PointOfInterestNoListDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        description:
+          type: string
+        coords:
+          type: string
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImageDTO"
     TourDTO:
       type: object
       properties:
@@ -32,3 +952,209 @@ components:
           type: string
         description:
           type: string
+        isPublic:
+          type: boolean
+        price:
+          type: number
+          format: double
+        pois:
+          type: array
+          items:
+            $ref: "#/components/schemas/PointOfInterestNoListDTO"
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImageDTO"
+    PointOfInterestCreateDTO:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 30
+          minLength: 0
+        description:
+          type: string
+          maxLength: 300
+          minLength: 0
+        city:
+          type: string
+          maxLength: 30
+          minLength: 0
+        address:
+          type: string
+          maxLength: 60
+          minLength: 0
+        coords:
+          type: string
+          minLength: 1
+          pattern: "^-?\\d{1,2}\\.\\d+,-?\\d{1,3}\\.\\d+$"
+      required:
+      - address
+      - city
+      - coords
+      - description
+      - name
+    PointOfInterestDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        description:
+          type: string
+        city:
+          type: string
+        address:
+          type: string
+        coords:
+          type: string
+        tours:
+          type: array
+          items:
+            $ref: "#/components/schemas/TourNoListDTO"
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImageDTO"
+        createdAt:
+          type: string
+          format: date-time
+    TourNoListDTO:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        images:
+          type: array
+          items:
+            $ref: "#/components/schemas/ImageDTO"
+    UserCreateDTO:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 30
+          minLength: 0
+        phoneNumber:
+          type: string
+          maxLength: 12
+          minLength: 0
+          pattern: "^\\+?[0-9 ]+$"
+        userName:
+          type: string
+          maxLength: 20
+          minLength: 5
+        password:
+          type: string
+          maxLength: 20
+          minLength: 8
+          pattern: "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).*$"
+      required:
+      - email
+      - password
+      - userName
+    AuthResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - SUCCESS
+          - FAILURE
+        message:
+          type: string
+        error:
+          type: string
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+          maxLength: 30
+          minLength: 0
+        password:
+          type: string
+          maxLength: 20
+          minLength: 8
+      required:
+      - email
+      - password
+    CreatedDatesDTO:
+      type: object
+      properties:
+        createdDates:
+          type: array
+          items:
+            type: string
+            format: date-time
+    BannedStatsDTO:
+      type: object
+      properties:
+        bannedList:
+          type: array
+          items:
+            type: boolean
+    Pageable:
+      type: object
+      properties:
+        page:
+          type: integer
+          format: int32
+          minimum: 0
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+        sort:
+          type: array
+          items:
+            type: string
+    PageMetadata:
+      type: object
+      properties:
+        size:
+          type: integer
+          format: int64
+        number:
+          type: integer
+          format: int64
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+          format: int64
+    PagedModelUserDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/UserDTO"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+    PagedModelTourDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/TourDTO"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
+    PagedModelPointOfInterestDTO:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: "#/components/schemas/PointOfInterestDTO"
+        page:
+          $ref: "#/components/schemas/PageMetadata"
