@@ -614,19 +614,13 @@ Se presenta la estructura por capas del cliente web en el siguiente diagrama de 
 
 ### Uso de la API REST
 
-La API puede consultarse mediante la documentación OpenAPI y la colección de Postman incluida en el repositorio.
+La API puede consultarse tanto mediante la documentación OpenAPI como a través de la colección de Postman incluidas en el repositorio:
 
-- La documentación está disponible en [docs/api/index.html](docs/api/index.html).
-- La colección de Postman se encuentra en [docs/api/TFG_OptiTour.postman_collection.json](docs/api/TFG_OptiTour.postman_collection.json).
-- Para utilizar la colección, se debe iniciar el backend y configurar en Postman la variable `baseUrl` con el valor `http://localhost:443/api/v1`.
-- Actualmente, la API expone la siguiente operación:
-
-  ```http
-  GET {{baseUrl}}/tour/all
-  ```
-
-  - **Documentación de la API REST**: Realizada con OpenAPI.
-  - Se puede consultar la documentación generada por OpenAPI desde la siguiente URL: https://raw.githack.com/codeurjc-students/2026-OptiTour/main/docs/api/index.html
+- **Documentación OpenAPI (local):** [docs/api/index.html](docs/api/index.html)
+- **Documentación OpenAPI (online vía Raw.githack):** https://raw.githack.com/codeurjc-students/2026-OptiTour/1286940/docs/api/index.html
+- **Colección de Postman:** [docs/api/TFG_OptiTour.postman_collection.json](docs/api/TFG_OptiTour.postman_collection.json)
+- **Configuración en Postman:** Para utilizar la colección, se debe iniciar el backend y configurar la variable `baseUrl` con el valor `https://localhost:443/api/v1` (desactivando la verificación de certificados SSL en Postman al tratarse de un certificado autofirmado).
+- **Endpoints disponibles:** La API expone operaciones CRUD y de autenticación organizadas por recursos (`/auth`, `/user`, `/tour`, `/point-of-interest`, `/image`).
 
 ### Ejecución y edición de código
 
