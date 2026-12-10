@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>es.urjc.tfg</groupId>
 	<artifactId>optitour</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+	<version>0.1</version>
 	<name>optitour</name>
 	<description/>
 	<url/>
